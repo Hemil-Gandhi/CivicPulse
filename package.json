@@ -28,6 +28,6 @@
     "concurrently": "^9.1.2"
   },
   "engines": {
-    "node": ">=20.19.0"
+    "node": "24.x"
   }
 }
