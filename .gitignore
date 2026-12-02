@@ -51,3 +51,6 @@ services/ai-service/.venv/
 
 # Docker
 docker-compose.override.yml
+
+.vercel
+.env*
