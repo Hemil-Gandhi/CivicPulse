@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" role="img" aria-label="Illustration of an open manhole protected by safety barriers">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#F2F0E8"/>
+      <stop offset="1" stop-color="#E3E4D6"/>
+    </linearGradient>
+    <linearGradient id="road" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#505B56"/>
+      <stop offset="1" stop-color="#333D39"/>
+    </linearGradient>
+    <linearGradient id="barrier" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FBBF24"/>
+      <stop offset="1" stop-color="#F59E0B"/>
+    </linearGradient>
+    <radialGradient id="hole" cx="50%" cy="45%" r="60%">
+      <stop offset="0" stop-color="#050B09"/>
+      <stop offset="0.8" stop-color="#111C18"/>
+      <stop offset="1" stop-color="#25322D"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="800" fill="url(#sky)"/>
+  <circle cx="1002" cy="124" r="60" fill="#F7DCA4" opacity="0.6"/>
+  <path d="M0 300h1200v70H0z" fill="#C9D3C9"/>
+  <g fill="#B0C0B4">
+    <path d="M24 300V206h118v94zM170 300V160h96v140zM296 300V228h104v72zM848 300V188h138v112zM1016 300V232h130v68z"/>
+  </g>
+  <g fill="#F3F5EF" opacity="0.85">
+    <rect x="54" y="232" width="18" height="18" rx="3"/><rect x="86" y="232" width="18" height="18" rx="3"/>
+    <rect x="200" y="198" width="18" height="18" rx="3"/><rect x="232" y="198" width="18" height="18" rx="3"/>
+    <rect x="880" y="220" width="18" height="18" rx="3"/><rect x="912" y="220" width="18" height="18" rx="3"/>
+  </g>
+  <path d="M0 334h1200v466H0z" fill="#C0CBC1"/>
+  <path d="M0 358h1200v442H0z" fill="url(#road)"/>
+  <path d="M0 358h1200v42H0z" fill="#D7D2C2"/>
+  <path d="M584 434h40v78h-40zM576 548h56v96h-56zM570 680h68v120h-68z" fill="#E9E4D2" opacity="0.8"/>
+  <g>
+    <ellipse cx="602" cy="632" rx="270" ry="108" fill="#1F2C27" opacity="0.3"/>
+    <ellipse cx="602" cy="612" rx="236" ry="92" fill="#8E8B7D"/>
+    <ellipse cx="602" cy="604" rx="214" ry="80" fill="#6E7268"/>
+    <ellipse cx="602" cy="608" rx="186" ry="64" fill="url(#hole)"/>
+    <path d="M420 616c52-26 126-38 192-32 64 6 122 22 166 44" stroke="#3A4640" stroke-width="6" fill="none" opacity="0.7"/>
+    <path d="M452 636c50-18 116-24 166-16" stroke="#0A120F" stroke-width="10" fill="none" stroke-linecap="round" opacity="0.8"/>
+    <path d="M678 650c38-6 76 0 104 12" stroke="#0A120F" stroke-width="8" fill="none" stroke-linecap="round" opacity="0.7"/>
+  </g>
+  <g transform="translate(356 424)">
+    <path d="M0 138h210v20H0z" fill="#A16207"/>
+    <path d="M10 158h16v126H10zM184 158h16v126h-16z" fill="#B45309"/>
+    <path d="M0 96h210v42H0z" fill="url(#barrier)"/>
+    <path d="M0 96l210 42M0 42h210v42H0zM0 42l210 42" fill="none" stroke="#111827" stroke-width="18" opacity="0.85"/>
+    <path d="M0 96l210 42M0 42l210 42" stroke="#FDE68A" stroke-width="6" opacity="0.6"/>
+    <path d="M28 158v126M182 158v126" stroke="#78350F" stroke-width="8"/>
+    <g fill="#F59E0B">
+      <circle cx="104" cy="70" r="18"/><path d="M92 96h24l8 32H84z"/>
+    </g>
+  </g>
+  <g transform="translate(788 444) scale(0.8)">
+    <path d="M0 138h210v20H0z" fill="#A16207"/>
+    <path d="M10 158h16v126H10zM184 158h16v126h-16z" fill="#B45309"/>
+    <path d="M0 96h210v42H0z" fill="url(#barrier)"/>
+    <path d="M0 96l210 42M0 42h210v42H0zM0 42l210 42" fill="none" stroke="#111827" stroke-width="18" opacity="0.85"/>
+    <path d="M0 96l210 42M0 42l210 42" stroke="#FDE68A" stroke-width="6" opacity="0.6"/>
+    <path d="M28 158v126M182 158v126" stroke="#78350F" stroke-width="8"/>
+  </g>
+  <g transform="translate(692 512)">
+    <path d="M0 0l68 118H-68z" fill="#FBBF24" stroke="#B45309" stroke-width="6" stroke-linejoin="round"/>
+    <path d="M0 34l38 66H-38z" fill="#111827"/>
+    <rect x="-5" y="50" width="10" height="28" rx="5" fill="#FBBF24"/>
+    <circle cx="0" cy="88" r="6" fill="#FBBF24"/>
+  </g>
+  <g fill="#6B7B70" opacity="0.5">
+    <circle cx="286" cy="592" r="8"/><circle cx="312" cy="610" r="5"/><circle cx="932" cy="568" r="7"/><circle cx="960" cy="590" r="4"/>
+  </g>
+  <text x="1136" y="772" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="18" fill="#3C5A51" opacity="0.65">DEMO ILLUSTRATION</text>
+</svg>

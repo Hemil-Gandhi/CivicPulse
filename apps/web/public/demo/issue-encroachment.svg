@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" role="img" aria-label="Illustration of a footpath blocked by shop crates and a scooter">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#F4EFE4"/>
+      <stop offset="1" stop-color="#E7E2D2"/>
+    </linearGradient>
+    <linearGradient id="wall" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#E8C9A8"/>
+      <stop offset="1" stop-color="#D8B58F"/>
+    </linearGradient>
+    <linearGradient id="paving" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#D8D2C2"/>
+      <stop offset="1" stop-color="#C1BAA8"/>
+    </linearGradient>
+    <linearGradient id="awning" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0F766E"/>
+      <stop offset="1" stop-color="#115E59"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="800" fill="url(#sky)"/>
+  <circle cx="980" cy="120" r="58" fill="#F6D9A0" opacity="0.65"/>
+  <g transform="translate(56 128)">
+    <rect width="610" height="352" rx="8" fill="url(#wall)"/>
+    <path d="M0 84h610v22H0z" fill="#C89F77"/>
+    <rect x="34" y="132" width="170" height="150" rx="6" fill="#8B5E3C"/>
+    <rect x="48" y="146" width="142" height="122" rx="4" fill="#A7C4BC"/>
+    <path d="M48 206h142M108 146v122" stroke="#7B958E" stroke-width="4"/>
+    <rect x="236" y="132" width="170" height="150" rx="6" fill="#8B5E3C"/>
+    <rect x="250" y="146" width="142" height="122" rx="4" fill="#A7C4BC"/>
+    <path d="M250 206h142M310 146v122" stroke="#7B958E" stroke-width="4"/>
+    <rect x="436" y="136" width="140" height="236" rx="6" fill="#6B4A31"/>
+    <rect x="450" y="152" width="112" height="206" rx="4" fill="#B98B5E"/>
+    <circle cx="536" cy="258" r="6" fill="#F4D06F"/>
+    <path d="M-18 96h646l-22 56H4z" fill="url(#awning)"/>
+    <path d="M-18 96h646l-8 20H-10z" fill="#14B8A6" opacity="0.55"/>
+    <g fill="#F8FAF9" opacity="0.85">
+      <path d="M42 132h32v150H42zM146 132h32v150h-32zM250 132h32v150h-32zM354 132h32v150h-32zM458 136h32v236h-32zM562 136h32v236h-32z"/>
+    </g>
+    <rect x="24" y="302" width="560" height="18" rx="9" fill="#A87F56"/>
+  </g>
+  <path d="M0 470h1200v330H0z" fill="url(#paving)"/>
+  <g opacity="0.5" stroke="#AFA48F" stroke-width="5">
+    <path d="M0 516h1200M0 566h1200M0 616h1200M0 666h1200M0 716h1200"/>
+    <path d="M120 470v330M300 470v330M480 470v330M660 470v330M840 470v330M1020 470v330"/>
+  </g>
+  <path d="M0 730h1200v70H0z" fill="#B4AC98"/>
+  <g transform="translate(470 458)">
+    <ellipse cx="178" cy="274" rx="210" ry="28" fill="#5C5243" opacity="0.2"/>
+    <g transform="translate(0 68)">
+      <rect x="0" y="0" width="170" height="140" rx="8" fill="#C98B4B"/>
+      <rect x="12" y="14" width="146" height="112" rx="4" fill="none" stroke="#9A6530" stroke-width="6"/>
+      <path d="M12 70h146M85 14v112" stroke="#9A6530" stroke-width="6"/>
+      <rect x="24" y="148" width="140" height="120" rx="8" fill="#D9A363"/>
+      <rect x="36" y="160" width="116" height="96" rx="4" fill="none" stroke="#AC753A" stroke-width="6"/>
+      <path d="M36 208h116M94 160v96" stroke="#AC753A" stroke-width="6"/>
+    </g>
+    <g transform="translate(188 118)">
+      <rect x="0" y="0" width="196" height="170" rx="8" fill="#B87A3E"/>
+      <rect x="14" y="14" width="168" height="142" rx="4" fill="none" stroke="#8A5626" stroke-width="6"/>
+      <path d="M14 85h168M98 14v142" stroke="#8A5626" stroke-width="6"/>
+      <rect x="26" y="180" width="146" height="98" rx="8" fill="#D09B5B"/>
+      <rect x="38" y="192" width="122" height="74" rx="4" fill="none" stroke="#A06C34" stroke-width="6"/>
+      <path d="M38 229h122M99 192v74" stroke="#A06C34" stroke-width="6"/>
+    </g>
+    <g transform="translate(306 40)">
+      <path d="M0 152h176" stroke="#2F3C37" stroke-width="10" stroke-linecap="round"/>
+      <circle cx="28" cy="160" r="30" fill="#1F2C27"/>
+      <circle cx="28" cy="160" r="12" fill="#B6C2BC"/>
+      <circle cx="154" cy="160" r="30" fill="#1F2C27"/>
+      <circle cx="154" cy="160" r="12" fill="#B6C2BC"/>
+      <path d="M18 144c12-34 44-54 78-48 24 4 42 22 50 46" fill="none" stroke="#D9480F" stroke-width="14" stroke-linecap="round"/>
+      <path d="M52 112h44l16 32H60z" fill="#EA580C"/>
+      <path d="M96 74h36c10 0 18 8 18 18v20" fill="none" stroke="#9A3412" stroke-width="9" stroke-linecap="round"/>
+      <circle cx="104" cy="70" r="14" fill="#FDBA74"/>
+    </g>
+    <g transform="translate(760 206)">
+      <path d="M0 0h18v-52" stroke="#6B4A31" stroke-width="7" stroke-linecap="round"/>
+      <rect x="-26" y="-58" width="80" height="10" rx="5" fill="#6B4A31"/>
+    </g>
+  </g>
+  <g transform="translate(746 646)">
+    <path d="M0 0h96l-10 24H10z" fill="#0F766E"/>
+    <path d="M12 24h72l-8 34H20z" fill="#14B8A6"/>
+    <path d="M24 32l4 18M48 32l2 18M70 32l-2 18" stroke="#D1FAE5" stroke-width="4" stroke-linecap="round" opacity="0.8"/>
+  </g>
+  <g fill="#5F6B5D" opacity="0.5">
+    <circle cx="338" cy="690" r="7"/><circle cx="360" cy="706" r="4"/><circle cx="950" cy="596" r="6"/>
+  </g>
+  <text x="1136" y="772" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="18" fill="#4E4B40" opacity="0.65">DEMO ILLUSTRATION</text>
+</svg>

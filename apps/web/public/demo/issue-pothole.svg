@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" role="img" aria-label="Illustration of a pothole on a city road">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#EAF4F0"/>
+      <stop offset="1" stop-color="#D7E8E1"/>
+    </linearGradient>
+    <linearGradient id="road" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4B5853"/>
+      <stop offset="1" stop-color="#323D39"/>
+    </linearGradient>
+    <radialGradient id="hole" cx="45%" cy="40%" r="65%">
+      <stop offset="0" stop-color="#0B1512"/>
+      <stop offset="0.72" stop-color="#18231F"/>
+      <stop offset="1" stop-color="#2B3733"/>
+    </radialGradient>
+    <linearGradient id="cone" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#F97316"/>
+      <stop offset="0.5" stop-color="#FB923C"/>
+      <stop offset="1" stop-color="#EA580C"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="800" fill="url(#sky)"/>
+  <circle cx="1010" cy="128" r="62" fill="#FCD9A0" opacity="0.65"/>
+  <path d="M0 320h1200v70H0z" fill="#C3D6CD"/>
+  <g fill="#AFC6BC">
+    <path d="M40 320V210h90v110zM160 320V168h120v152zM310 320V244h80v76zM930 320V190h100v130zM1050 320V232h110v88z"/>
+  </g>
+  <g fill="#E9F2EE" opacity="0.8">
+    <rect x="174" y="190" width="16" height="18" rx="3"/><rect x="206" y="190" width="16" height="18" rx="3"/>
+    <rect x="238" y="190" width="16" height="18" rx="3"/><rect x="174" y="222" width="16" height="18" rx="3"/>
+    <rect x="238" y="222" width="16" height="18" rx="3"/><rect x="952" y="214" width="16" height="18" rx="3"/>
+    <rect x="984" y="214" width="16" height="18" rx="3"/><rect x="1074" y="256" width="16" height="18" rx="3"/>
+  </g>
+  <path d="M0 340h1200v460H0z" fill="#B9CDC3"/>
+  <path d="M210 800 470 352h260l260 448z" fill="url(#road)"/>
+  <path d="M0 352h210l260 448H0zM990 352h210v448H990z" fill="#C9D9D1"/>
+  <path d="M578 400h44v62h-44zM574 500h52v86h-52zM568 626h64v174h-64z" fill="#E8E2CF" opacity="0.85"/>
+  <g>
+    <path d="M540 520c34-30 102-44 158-19 43 19 74 12 98 27 26 17 21 49-3 65-40 27-97 25-145 31-41 5-82-3-111-27-20-17-22-52 3-77z" fill="#C7B79E" opacity="0.35"/>
+    <path d="M552 530c30-28 95-38 143-17 40 17 69 9 89 23 21 14 16 40-5 53-36 22-88 21-132 26-37 4-74-3-100-23-16-13-17-42 5-62z" fill="url(#hole)"/>
+    <path d="M560 536c33-18 88-28 132-13" stroke="#5C6B64" stroke-width="7" fill="none" stroke-linecap="round" opacity="0.7"/>
+    <path d="M594 580c18 12 52 14 74 4" stroke="#0A110F" stroke-width="8" fill="none" stroke-linecap="round" opacity="0.8"/>
+    <path d="M512 550l-58-30 30 22-38 6 45 14 7 25 20-19 33 12-25-23z" fill="#2F3C37"/>
+    <path d="M736 567l55-26-27 20 37 8-44 12-8 25-18-20-33 10 24-21z" fill="#2F3C37"/>
+    <path d="M650 606l-17 44 24-18 16 29 8-48z" fill="#2B3733"/>
+  </g>
+  <g transform="translate(384 402)">
+    <ellipse cx="60" cy="242" rx="86" ry="18" fill="#1F2C27" opacity="0.25"/>
+    <path d="M30 236 54 78h40l26 158z" fill="url(#cone)"/>
+    <path d="M48 146h54l7 34H42z" fill="#F8FAF9" opacity="0.92"/>
+    <path d="M38 208h60l8 34H30z" fill="#FFF7ED" opacity="0.78"/>
+    <rect x="22" y="232" width="96" height="16" rx="8" fill="#D9480F"/>
+    <path d="M118 86c34 2 59 26 66 59" stroke="#F97316" stroke-width="8" fill="none" stroke-linecap="round" opacity="0.5"/>
+  </g>
+  <g transform="translate(846 560)">
+    <ellipse cx="54" cy="106" rx="70" ry="14" fill="#1F2C27" opacity="0.2"/>
+    <rect x="38" y="10" width="34" height="92" rx="16" fill="#0F766E"/>
+    <path d="M18 32c0-16 13-29 29-29h15c16 0 29 13 29 29v21c0 15-12 27-27 27H45c-15 0-27-12-27-27z" fill="#14B8A6"/>
+    <circle cx="54" cy="44" r="18" fill="#D1FAE5"/>
+    <path d="M47 44l5 5 10-11" stroke="#0F766E" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M4 20l22-12M104 20L82 8" stroke="#0F766E" stroke-width="5" stroke-linecap="round"/>
+  </g>
+  <text x="1136" y="772" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="18" fill="#3C5A51" opacity="0.65">DEMO ILLUSTRATION</text>
+</svg>

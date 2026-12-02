@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" role="img" aria-label="Illustration of a streetlight that is not working at dusk">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1E3A4C"/>
+      <stop offset="0.55" stop-color="#3A5B6B"/>
+      <stop offset="1" stop-color="#7A9197"/>
+    </linearGradient>
+    <linearGradient id="ground" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#263A3A"/>
+      <stop offset="1" stop-color="#152524"/>
+    </linearGradient>
+    <radialGradient id="moon" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#FEF3C7" stop-opacity="0.9"/>
+      <stop offset="1" stop-color="#FEF3C7" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#FDE68A" stop-opacity="0.9"/>
+      <stop offset="1" stop-color="#FDE68A" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="800" fill="url(#sky)"/>
+  <circle cx="962" cy="150" r="150" fill="url(#moon)"/>
+  <circle cx="962" cy="150" r="48" fill="#FEF3C7"/>
+  <circle cx="944" cy="138" r="9" fill="#E7D9A4" opacity="0.7"/>
+  <circle cx="978" cy="164" r="6" fill="#E7D9A4" opacity="0.6"/>
+  <g fill="#A9C0C4" opacity="0.75">
+    <circle cx="136" cy="126" r="3"/><circle cx="224" cy="88" r="2"/><circle cx="330" cy="150" r="3"/>
+    <circle cx="462" cy="96" r="2"/><circle cx="742" cy="72" r="2"/><circle cx="840" cy="124" r="3"/>
+    <circle cx="1064" cy="60" r="2"/><circle cx="1120" cy="232" r="2"/>
+  </g>
+  <path d="M0 404h1200v46H0z" fill="#2B4042"/>
+  <g fill="#1A2E31">
+    <path d="M0 404V266h150v138zM178 404V210h110v194zM318 404V292h124v112zM792 404V242h150v162zM972 404V286h128v118zM1122 404V232h78v172z"/>
+  </g>
+  <g fill="#F8D48A" opacity="0.85">
+    <rect x="52" y="312" width="26" height="30" rx="4"/><rect x="98" y="312" width="26" height="30" rx="4"/>
+    <rect x="214" y="256" width="22" height="26" rx="4"/><rect x="252" y="256" width="22" height="26" rx="4"/>
+    <rect x="832" y="286" width="24" height="28" rx="4"/><rect x="874" y="286" width="24" height="28" rx="4"/>
+    <rect x="1006" y="330" width="22" height="26" rx="4"/>
+  </g>
+  <g fill="#0F1F21">
+    <path d="M348 404V306c0-16 12-28 28-28h56c16 0 28 12 28 28v98z"/>
+    <path d="M712 404V324c0-14 10-24 24-24h50c14 0 24 10 24 24v80z"/>
+  </g>
+  <path d="M0 450h1200v350H0z" fill="url(#ground)"/>
+  <path d="M0 518h1200v14H0z" fill="#31494A"/>
+  <path d="M0 614h1200v12H0z" fill="#31494A" opacity="0.7"/>
+  <g transform="translate(542 126)">
+    <ellipse cx="70" cy="596" rx="78" ry="14" fill="#081312" opacity="0.4"/>
+    <rect x="58" y="112" width="24" height="482" rx="12" fill="#54696A"/>
+    <rect x="64" y="112" width="6" height="482" rx="3" fill="#7C9292" opacity="0.55"/>
+    <path d="M70 124c-26-2-54-12-78-34" fill="none" stroke="#54696A" stroke-width="18" stroke-linecap="round"/>
+    <path d="M70 124c-26-2-54-12-78-34" fill="none" stroke="#718788" stroke-width="6" stroke-linecap="round" opacity="0.7"/>
+    <path d="M-28-6c-26 4-46 22-52 46" fill="none" stroke="#54696A" stroke-width="14" stroke-linecap="round"/>
+    <path d="M-86 40h74l-10 24h-54z" fill="#3D5152"/>
+    <path d="M-78 44h58l-6 14h-48z" fill="#D6C9A6" opacity="0.35"/>
+    <circle cx="70" cy="96" r="82" fill="url(#glow)" opacity="0.18"/>
+    <g fill="#FDE68A" opacity="0.9">
+      <path d="M-210 226l4 12 12 4-12 4-4 12-4-12-12-4 12-4z"/>
+      <path d="M-176 258l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" opacity="0.7"/>
+    </g>
+  </g>
+  <g transform="translate(520 626)">
+    <path d="M0 0h220" stroke="#3B5550" stroke-width="8" stroke-linecap="round"/>
+    <g transform="translate(32 18)">
+      <path d="M0 24h54l12 26H-10z" fill="#E76F51"/>
+      <rect x="-6" y="16" width="66" height="10" rx="5" fill="#B94E35"/>
+      <path d="M20 16V0M52 16V0" stroke="#B94E35" stroke-width="6" stroke-linecap="round"/>
+      <path d="M34 52v34" stroke="#B94E35" stroke-width="6" stroke-linecap="round"/>
+    </g>
+  </g>
+  <g transform="translate(788 604)">
+    <rect x="0" y="0" width="160" height="12" rx="6" fill="#4F6A63"/>
+    <rect x="12" y="12" width="14" height="44" rx="6" fill="#4F6A63"/>
+    <rect x="134" y="12" width="14" height="44" rx="6" fill="#4F6A63"/>
+    <path d="M28 6h104" stroke="#6B857E" stroke-width="5" stroke-linecap="round"/>
+  </g>
+  <g transform="translate(256 590)">
+    <circle cx="0" cy="0" r="12" fill="#1C2F2C"/>
+    <path d="M-6-28C-24-44-30-62-22-78c10-20 34-26 52-14 20 14 20 42-2 64z" fill="#24403A"/>
+    <path d="M18-32c22-6 42-22 46-42" stroke="#24403A" stroke-width="8" fill="none" stroke-linecap="round"/>
+  </g>
+  <text x="1136" y="772" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="18" fill="#B9CBCB" opacity="0.6">DEMO ILLUSTRATION</text>
+</svg>
