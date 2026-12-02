@@ -159,8 +159,10 @@ export class MapCanvasComponent implements OnDestroy {
 
   private async init(): Promise<void> {
     if (this.destroyed || this.map) return;
-    const maplibregl = await import('maplibre-gl');
+    const imported = await import('maplibre-gl');
     if (this.destroyed) return;
+    const maplibregl =
+      (imported as unknown as { default?: typeof import('maplibre-gl') }).default ?? imported;
     this.lib = maplibregl;
 
     const map = new maplibregl.Map({

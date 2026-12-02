@@ -1,6 +1,6 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import type { Category, IssueSummary } from '@civicpulse/contracts';
+import type { Category, IssueSummary, Paginated } from '@civicpulse/contracts';
 import { ApiService } from '../../core/api.service';
 import { MapCanvasComponent } from '../../shared/map-canvas.component';
 import { IconComponent } from '../../shared/icon.component';
@@ -80,7 +80,7 @@ export class MapPage implements OnInit {
     this.loading.set(true);
     this.error.set('');
     try {
-      const response = await this.api.get<IssueSummary[]>('/issues', {
+      const response = await this.api.get<Paginated<IssueSummary>>('/issues', {
         params: {
           page: 1,
           pageSize: 50,
@@ -89,10 +89,11 @@ export class MapPage implements OnInit {
           sort: 'recent',
         },
       });
-      this.issues.set(response.data);
-      this.total.set(Number(response.meta.total ?? response.data.length));
+      const items = response.data.items ?? [];
+      this.issues.set(items);
+      this.total.set(Number(response.meta.total ?? response.data.total ?? items.length));
       const current = this.selected();
-      if (current && !response.data.some((issue) => issue.id === current.id)) {
+      if (current && !items.some((issue) => issue.id === current.id)) {
         this.selected.set(null);
       }
     } catch (error) {

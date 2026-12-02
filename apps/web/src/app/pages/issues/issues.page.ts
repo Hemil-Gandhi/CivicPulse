@@ -1,6 +1,6 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import type { ApiSuccess, Category, IssueSummary } from '@civicpulse/contracts';
+import type { Category, IssueSummary, Paginated } from '@civicpulse/contracts';
 import { ApiService } from '../../core/api.service';
 import { IssueCardComponent } from '../../shared/issue-card.component';
 import { IconComponent } from '../../shared/icon.component';
@@ -75,7 +75,7 @@ export class IssuesPage implements OnInit {
     this.loading.set(true);
     this.error.set('');
     try {
-      const response = await this.api.get<IssueSummary[]>('/issues', {
+      const response = await this.api.get<Paginated<IssueSummary>>('/issues', {
         params: {
           page: this.page(),
           pageSize: this.pageSize,
@@ -86,8 +86,9 @@ export class IssuesPage implements OnInit {
         },
       });
       if (id !== this.requestId) return;
-      this.issues.set(response.data);
-      this.total.set(Number(response.meta.total ?? response.data.length));
+      const items = response.data.items ?? [];
+      this.issues.set(items);
+      this.total.set(Number(response.meta.total ?? response.data.total ?? items.length));
     } catch (error) {
       if (id !== this.requestId) return;
       this.issues.set([]);
