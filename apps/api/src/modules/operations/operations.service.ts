@@ -39,7 +39,7 @@ const QUEUE_POPULATE = [
   { path: 'categoryId', select: 'name nameGu slug icon color' },
   { path: 'wardId', select: 'name code' },
   { path: 'assignedDepartmentId', select: 'name' },
-  { path: 'mediaIds', match: { deletedAt: null }, select: '+derivativeKeys', perDocumentLimit: 1 },
+  { path: 'mediaIds', match: { deletedAt: null }, select: '+derivativeKeys.public +derivativeKeys.thumbnail', perDocumentLimit: 1 },
   { path: 'assignedTo', select: 'displayName roles' },
   { path: 'assignedTeamId', select: 'name' },
 ];

@@ -61,8 +61,8 @@ const POPULATE_PATHS = [
   { path: 'categoryId', select: 'name nameGu slug icon color' },
   { path: 'wardId', select: 'name code' },
   { path: 'assignedDepartmentId', select: 'name' },
-  { path: 'mediaIds', match: { deletedAt: null }, select: '+derivativeKeys', perDocumentLimit: 1 },
-  { path: 'completionMediaIds', match: { deletedAt: null }, select: '+derivativeKeys' },
+  { path: 'mediaIds', match: { deletedAt: null }, select: '+derivativeKeys.public +derivativeKeys.thumbnail', perDocumentLimit: 1 },
+  { path: 'completionMediaIds', match: { deletedAt: null }, select: '+derivativeKeys.public +derivativeKeys.thumbnail' },
   { path: 'reporterId', select: 'displayName isVerified anonymizedAt' },
 ];
 
@@ -70,8 +70,8 @@ const DETAIL_POPULATE_PATHS = [
   { path: 'categoryId', select: 'name nameGu slug icon color' },
   { path: 'wardId', select: 'name code' },
   { path: 'assignedDepartmentId', select: 'name' },
-  { path: 'mediaIds', match: { deletedAt: null }, select: '+derivativeKeys' },
-  { path: 'completionMediaIds', match: { deletedAt: null }, select: '+derivativeKeys' },
+  { path: 'mediaIds', match: { deletedAt: null }, select: '+derivativeKeys.public +derivativeKeys.thumbnail' },
+  { path: 'completionMediaIds', match: { deletedAt: null }, select: '+derivativeKeys.public +derivativeKeys.thumbnail' },
   { path: 'reporterId', select: 'displayName isVerified anonymizedAt' },
 ];
 
@@ -372,7 +372,7 @@ export async function getMapIssues(
     .populate([
       { path: 'categoryId', select: 'name nameGu slug icon color' },
       { path: 'wardId', select: 'name code' },
-      { path: 'mediaIds', match: { deletedAt: null }, select: '+derivativeKeys', perDocumentLimit: 1 },
+      { path: 'mediaIds', match: { deletedAt: null }, select: '+derivativeKeys.public +derivativeKeys.thumbnail', perDocumentLimit: 1 },
     ] as never)
     .lean();
   const ids = docs.map((doc) => String(doc._id));
@@ -703,7 +703,7 @@ export async function getIssueDetail(
   const [events, observations, assignment, follow] = await Promise.all([
     IssueEvent.find({ issueId: issue._id })
       .sort({ createdAt: 1 })
-      .populate({ path: 'evidenceIds', match: { deletedAt: null }, select: '+derivativeKeys' })
+      .populate({ path: 'evidenceIds', match: { deletedAt: null }, select: '+derivativeKeys.public +derivativeKeys.thumbnail' })
       .lean(),
     Observation.find({
       issueId: issue._id,
@@ -712,7 +712,7 @@ export async function getIssueDetail(
       .sort({ createdAt: -1 })
       .populate([
         { path: 'userId', select: 'displayName anonymizedAt' },
-        { path: 'mediaIds', match: { deletedAt: null }, select: '+derivativeKeys' },
+        { path: 'mediaIds', match: { deletedAt: null }, select: '+derivativeKeys.public +derivativeKeys.thumbnail' },
       ] as never)
       .lean(),
     Assignment.findOne({ issueId: issue._id, status: { $in: ['pending', 'accepted', 'in_progress'] } })
@@ -1283,7 +1283,7 @@ export async function resolvePublicCitySummary(citySlug: string): Promise<Record
       .populate([
         { path: 'categoryId', select: 'name nameGu slug icon color' },
         { path: 'wardId', select: 'name code' },
-        { path: 'mediaIds', match: { deletedAt: null }, select: '+derivativeKeys', perDocumentLimit: 1 },
+        { path: 'mediaIds', match: { deletedAt: null }, select: '+derivativeKeys.public +derivativeKeys.thumbnail', perDocumentLimit: 1 },
       ] as never)
       .lean(),
     Issue.aggregate([

@@ -188,7 +188,7 @@ export async function validateMediaOwnership(
 }
 
 export async function deleteMediaForUser(mediaId: string, userId: string): Promise<void> {
-  const media = await Media.findById(mediaId).select('+storageKey +derivativeKeys');
+  const media = await Media.findById(mediaId).select('+storageKey +derivativeKeys.public +derivativeKeys.thumbnail');
   if (!media) throw new NotFoundError('Media');
   if (String(media.uploadedBy) !== userId) throw new ForbiddenError('You can only remove your own media.');
   if (media.issueId) {
@@ -204,7 +204,7 @@ export async function deleteMediaForUser(mediaId: string, userId: string): Promi
 export async function cleanupOrphanMedia(olderThanHours = 24): Promise<number> {
   const cutoff = new Date(Date.now() - olderThanHours * 60 * 60 * 1000);
   const orphans = await Media.find({ issueId: null, createdAt: { $lt: cutoff }, deletedAt: null })
-    .select('+storageKey +derivativeKeys')
+    .select('+storageKey +derivativeKeys.public +derivativeKeys.thumbnail')
     .limit(200);
   let deleted = 0;
   for (const media of orphans) {

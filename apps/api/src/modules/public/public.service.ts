@@ -129,7 +129,7 @@ export async function getPublicWardSummary(wardId: string) {
       .populate([
         { path: 'categoryId', select: 'name nameGu slug icon color' },
         { path: 'wardId', select: 'name code' },
-        { path: 'mediaIds', match: { deletedAt: null }, select: '+derivativeKeys', perDocumentLimit: 1 },
+        { path: 'mediaIds', match: { deletedAt: null }, select: '+derivativeKeys.public +derivativeKeys.thumbnail', perDocumentLimit: 1 },
       ] as never)
       .lean(),
   ]);

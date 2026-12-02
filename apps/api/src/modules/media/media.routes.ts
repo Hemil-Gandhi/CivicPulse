@@ -61,7 +61,7 @@ async function upload(req: Request, res: Response): Promise<void> {
 async function access(req: Request, res: Response): Promise<void> {
   const mediaId = String(req.params['id']);
   if (!mongoose.isValidObjectId(mediaId)) throw new NotFoundError('Media');
-  const media = await Media.findById(mediaId).select('+storageKey +derivativeKeys').lean();
+  const media = await Media.findById(mediaId).select('+storageKey +derivativeKeys.public +derivativeKeys.thumbnail').lean();
   if (!media || media.deletedAt) throw new NotFoundError('Media');
   const owner = String(media.uploadedBy) === req.user!.id;
   if (!owner && !isStaff(req.user!, media as unknown as Record<string, any>)) {
@@ -83,7 +83,7 @@ async function access(req: Request, res: Response): Promise<void> {
 async function servePublic(req: Request, res: Response): Promise<void> {
   const mediaId = String(req.params['id']);
   if (!mongoose.isValidObjectId(mediaId)) throw new NotFoundError('Media');
-  const media = await Media.findById(mediaId).select('+derivativeKeys').lean();
+  const media = await Media.findById(mediaId).select('+derivativeKeys.public +derivativeKeys.thumbnail').lean();
   if (!media || media.deletedAt) throw new NotFoundError('Media');
   if (media.visibility !== 'public' || media.moderationStatus === 'rejected' || media.moderationStatus === 'restricted') {
     throw new NotFoundError('Media');
@@ -106,7 +106,7 @@ async function serveSigned(req: Request, res: Response): Promise<void> {
   const { variant, exp, sig } = req.query as unknown as { variant: 'public' | 'thumbnail' | 'original'; exp: number; sig: string };
   if (!mongoose.isValidObjectId(mediaId)) throw new NotFoundError('Media');
   if (!verifyMediaSignature(mediaId, variant, exp, sig)) throw new ForbiddenError('This media link is invalid or has expired.');
-  const media = await Media.findById(mediaId).select('+storageKey +derivativeKeys').lean();
+  const media = await Media.findById(mediaId).select('+storageKey +derivativeKeys.public +derivativeKeys.thumbnail').lean();
   if (!media || media.deletedAt) throw new NotFoundError('Media');
   const key =
     variant === 'original'
