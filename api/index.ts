@@ -14,15 +14,26 @@ type DatabaseGlobal = typeof globalThis & {
 const databaseGlobal = globalThis as DatabaseGlobal;
 
 async function ensureDatabase(): Promise<void> {
-  if (mongoose.connection.readyState === 1) return;
-  if (!databaseGlobal.__civicpulseDatabase) {
-    databaseGlobal.__civicpulseDatabase = connectDatabase().catch((error) => {
-      databaseGlobal.__civicpulseDatabase = undefined;
-      throw error;
-    });
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    if (mongoose.connection.readyState === 1) return;
+    if (!databaseGlobal.__civicpulseDatabase) {
+      databaseGlobal.__civicpulseDatabase = connectDatabase().catch((error) => {
+        databaseGlobal.__civicpulseDatabase = undefined;
+        throw error;
+      });
+    }
+    await databaseGlobal.__civicpulseDatabase;
+    if (mongoose.connection.readyState === 1) return;
+    // A previously resolved promise can outlive a dropped connection. Clear it
+    // and reconnect once instead of serving requests with a dead client.
+    databaseGlobal.__civicpulseDatabase = undefined;
   }
-  await databaseGlobal.__civicpulseDatabase;
+  throw new Error('The database connection could not be established.');
 }
+
+mongoose.connection.on('disconnected', () => {
+  databaseGlobal.__civicpulseDatabase = undefined;
+});
 
 export default async function handler(
   request: IncomingMessage,
