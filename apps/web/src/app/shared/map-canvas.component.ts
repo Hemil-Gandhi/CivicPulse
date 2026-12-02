@@ -13,31 +13,6 @@ import type { Map as MapLibreMap, Marker } from 'maplibre-gl';
 
 const CITY_CENTER: [number, number] = [73.1812, 22.3072];
 
-const MAP_STYLE = {
-  version: 8 as const,
-  sources: {
-    basemap: {
-      type: 'raster' as const,
-      tiles: [
-        'https://a.basemaps.cartocdn.com/light_all/{z}/{x}/{y}@2x.png',
-        'https://b.basemaps.cartocdn.com/light_all/{z}/{x}/{y}@2x.png',
-        'https://c.basemaps.cartocdn.com/light_all/{z}/{x}/{y}@2x.png',
-      ],
-      tileSize: 256,
-      attribution:
-        '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions" target="_blank" rel="noopener">CARTO</a>',
-    },
-  },
-  layers: [
-    {
-      id: 'basemap',
-      type: 'raster' as const,
-      source: 'basemap',
-      paint: { 'raster-saturation': -0.35, 'raster-contrast': 0.05 },
-    },
-  ],
-};
-
 @Component({
   selector: 'app-map',
   template: `
@@ -167,7 +142,7 @@ export class MapCanvasComponent implements OnDestroy {
 
     const map = new maplibregl.Map({
       container: this.canvas().nativeElement,
-      style: MAP_STYLE,
+      style: 'https://tiles.openfreemap.org/styles/positron',
       center: this.center(),
       zoom: this.zoom(),
       attributionControl: false,
