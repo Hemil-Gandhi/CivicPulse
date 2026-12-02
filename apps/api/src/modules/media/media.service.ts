@@ -93,7 +93,9 @@ export async function processAndStoreMedia(input: ProcessMediaInput): Promise<Me
   let height: number | null = null;
   let publicMime = detected.mime;
 
-  await putObject(originalKey, file.buffer, detected.mime);
+  const storedOriginal = await putObject(originalKey, file.buffer, detected.mime);
+  let storedPublicKey: string | null = null;
+  let storedThumbnailKey: string | null = null;
 
   if (detected.kind === 'image') {
     try {
@@ -114,12 +116,14 @@ export async function processAndStoreMedia(input: ProcessMediaInput): Promise<Me
         .webp({ quality: 76, effort: 4 })
         .toBuffer();
 
-      await putObject(publicKey, sanitized, 'image/webp');
-      await putObject(thumbnailKey, thumbnail, 'image/webp');
+      storedPublicKey = (await putObject(publicKey, sanitized, 'image/webp')).key;
+      storedThumbnailKey = (await putObject(thumbnailKey, thumbnail, 'image/webp')).key;
       publicMime = 'image/webp';
     } catch (error) {
       logger.warn({ err: error, userId: user.id }, 'Image processing failed');
-      await deleteObject(originalKey);
+      await deleteObject(storedOriginal.key);
+      if (storedPublicKey) await deleteObject(storedPublicKey);
+      if (storedThumbnailKey) await deleteObject(storedThumbnailKey);
       throw new ValidationError('The image could not be processed. Please upload a different image.');
     }
   }
@@ -128,8 +132,11 @@ export async function processAndStoreMedia(input: ProcessMediaInput): Promise<Me
     cityId: user.cityId,
     issueId: null,
     uploadedBy: user.id,
-    storageKey: originalKey,
-    derivativeKeys: detected.kind === 'image' ? { public: publicKey, thumbnail: thumbnailKey } : { public: null, thumbnail: null },
+    storageKey: storedOriginal.key,
+    derivativeKeys:
+      detected.kind === 'image'
+        ? { public: storedPublicKey, thumbnail: storedThumbnailKey }
+        : { public: null, thumbnail: null },
     originalMimeType: detected.mime,
     mimeType: publicMime,
     sizeBytes: file.size,
@@ -143,7 +150,7 @@ export async function processAndStoreMedia(input: ProcessMediaInput): Promise<Me
   });
 
   const dto = toMediaDto(media.toObject(), { staffAccess: true });
-  return { ...dto, storageKey: originalKey };
+  return { ...dto, storageKey: storedOriginal.key };
 }
 
 export interface AttachMediaInput {
