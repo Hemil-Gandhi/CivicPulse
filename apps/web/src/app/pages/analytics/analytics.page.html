@@ -1,0 +1,289 @@
+<section class="analytics-hero">
+  <div class="container">
+    <div class="analytics-hero-row">
+      <div>
+        <span class="eyebrow"><app-icon name="chart" [size]="13" /> Civic intelligence</span>
+        <h1>How the city is performing.</h1>
+        <p>
+          A staff view of demand, delivery, service targets and community participation. Counts are
+          scoped to your role and city.
+        </p>
+      </div>
+      <div class="analytics-actions">
+        <div class="period-switch" role="group" aria-label="Analytics period">
+          @for (period of periods; track period.value) {
+            <button
+              type="button"
+              [class.active]="periodDays() === period.value"
+              (click)="setPeriod(period.value)"
+            >
+              {{ period.label }}
+            </button>
+          }
+        </div>
+        <button type="button" class="btn btn-ghost" [disabled]="loading()" (click)="load()">
+          <app-icon name="refresh" [size]="15" /> Refresh
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="container analytics-body">
+  @if (error()) {
+    <div class="analytics-empty">
+      <app-icon name="alert-circle" [size]="32" />
+      <h3>Analytics could not be loaded</h3>
+      <p>{{ error() }}</p>
+      <button type="button" class="btn btn-ghost" (click)="load()">Try again</button>
+    </div>
+  } @else {
+    <div class="stat-grid">
+      @for (card of statCards(); track card.label) {
+        <article class="stat-card" [class]="'stat-card tone-' + card.tone">
+          <span class="stat-icon"><app-icon [name]="card.icon" [size]="20" /></span>
+          <div class="stat-copy">
+            <span>{{ card.label }}</span>
+            <strong>{{ loading() ? '—' : card.value }}</strong>
+            <small>{{ card.hint }}</small>
+          </div>
+        </article>
+      }
+    </div>
+
+    <div class="analytics-grid">
+      <section class="panel chart-panel">
+        <div class="panel-heading">
+          <div>
+            <span class="eyebrow">Demand & delivery</span>
+            <h2>Reports vs. resolutions</h2>
+          </div>
+          <div class="chart-legend">
+            <span><i class="created"></i> Reported</span>
+            <span><i class="resolved"></i> Resolved</span>
+          </div>
+        </div>
+
+        @if (loading()) {
+          <div class="chart-skeleton skeleton"></div>
+        } @else if (chart().points.length === 0) {
+          <div class="panel-empty"><app-icon name="chart" [size]="24" /> No trend data for this period.</div>
+        } @else {
+          <div class="chart-summary">
+            <div><strong>{{ chart().createdTotal }}</strong><span>reports</span></div>
+            <div><strong>{{ chart().resolvedTotal }}</strong><span>resolutions</span></div>
+            <div><strong>{{ overview()?.totals?.open ?? 0 }}</strong><span>still open</span></div>
+          </div>
+
+          <div class="chart-area">
+            <div class="chart-y">
+              <span>{{ chart().max }}</span>
+              <span>{{ (chart().max / 2).toFixed(0) }}</span>
+              <span>0</span>
+            </div>
+            <div class="chart-plot">
+              <div class="chart-gridlines" aria-hidden="true"><span></span><span></span><span></span></div>
+              <div class="chart-bars">
+                @for (point of chart().points; track point.key) {
+                  <div class="chart-col" [title]="point.label + ': ' + point.created + ' reported, ' + point.resolved + ' resolved'">
+                    <span class="bar bar-created" [style.height.%]="point.createdHeight"></span>
+                    <span class="bar bar-resolved" [style.height.%]="point.resolvedHeight"></span>
+                  </div>
+                }
+              </div>
+            </div>
+          </div>
+          <div class="chart-axis">
+            <span>{{ chart().firstLabel }}</span>
+            <span>{{ chart().lastLabel }}</span>
+          </div>
+          <p class="panel-note">
+            <app-icon name="info" [size]="13" />
+            Daily counts in Asia/Kolkata. More reports can mean stronger participation, not a worse city.
+          </p>
+        }
+      </section>
+
+      <aside class="side-stack">
+        <section class="panel scorecard">
+          <div class="panel-heading">
+            <div>
+              <span class="eyebrow">Quality & speed</span>
+              <h2>Outcome rates</h2>
+            </div>
+          </div>
+          <div class="rate-grid">
+            @for (rate of rateCards(); track rate.label) {
+              <div class="rate-card" [class]="'rate-card tone-' + rate.tone">
+                <span>{{ rate.label }}</span>
+                <strong>{{ loading() ? '—' : rate.value }}</strong>
+                <small>{{ rate.detail }}</small>
+              </div>
+            }
+          </div>
+        </section>
+
+        <section class="panel speed-card">
+          <span class="eyebrow">Response speed</span>
+          <div class="speed-grid">
+            @for (item of medianCards(); track item.label) {
+              <div>
+                <app-icon [name]="item.icon" [size]="16" />
+                <span>{{ item.label }}</span>
+                <strong>{{ loading() ? '—' : item.value }}</strong>
+              </div>
+            }
+          </div>
+        </section>
+      </aside>
+    </div>
+
+    <div class="breakdown-grid">
+      <section class="panel">
+        <div class="panel-heading">
+          <div>
+            <span class="eyebrow">Demand profile</span>
+            <h2>Issues by category</h2>
+          </div>
+          <span class="panel-caption">{{ byCategory().length }} categories</span>
+        </div>
+
+        @if (loading()) {
+          <div class="rows-skeleton">
+            @for (item of [1, 2, 3, 4, 5]; track item) {
+              <div class="skeleton skeleton-row"></div>
+            }
+          </div>
+        } @else if (categoryRows().length === 0) {
+          <div class="panel-empty"><app-icon name="layers" [size]="24" /> No category data yet.</div>
+        } @else {
+          <div class="category-rows">
+            @for (row of categoryRows(); track row.key) {
+              <div class="category-row">
+                <div class="category-row-head">
+                  <strong>{{ row.label }}</strong>
+                  <span>{{ row.count }} <small>({{ row.share }}%)</small></span>
+                </div>
+                <div class="bar-track">
+                  <span [style.width.%]="row.width"></span>
+                </div>
+                <div class="category-row-foot">
+                  <span>{{ row.open }} open · {{ row.resolved }} resolved</span>
+                  <span>median {{ row.median }}</span>
+                </div>
+              </div>
+            }
+          </div>
+        }
+      </section>
+
+      <section class="panel">
+        <div class="panel-heading">
+          <div>
+            <span class="eyebrow">Geography</span>
+            <h2>Issues by ward</h2>
+          </div>
+          <span class="panel-caption">{{ byWard().length }} wards</span>
+        </div>
+
+        @if (loading()) {
+          <div class="rows-skeleton">
+            @for (item of [1, 2, 3, 4, 5]; track item) {
+              <div class="skeleton skeleton-row"></div>
+            }
+          </div>
+        } @else if (wardRows().length === 0) {
+          <div class="panel-empty"><app-icon name="pin" [size]="24" /> No ward data yet.</div>
+        } @else {
+          <div class="ward-rows">
+            @for (row of wardRows(); track row.key) {
+              <div class="ward-row">
+                <div class="ward-row-head">
+                  <strong>{{ row.label }}</strong>
+                  <span>{{ row.count }} reports · {{ row.resolvedShare }}% resolved</span>
+                </div>
+                <div class="ward-track">
+                  <span class="ward-open" [style.width.%]="row.width"></span>
+                  <span
+                    class="ward-resolved"
+                    [style.width.%]="row.width * (row.resolvedShare / 100)"
+                  ></span>
+                </div>
+                <div class="ward-row-foot">
+                  <span class="dot open"></span> {{ row.open }} open
+                  <span class="dot resolved"></span> {{ row.resolved }} resolved
+                  @if (row.overdue > 0) {
+                    <span class="ward-overdue">{{ row.overdue }} past target</span>
+                  }
+                </div>
+              </div>
+            }
+          </div>
+        }
+      </section>
+    </div>
+
+    <section class="panel sla-panel">
+      <div class="panel-heading">
+        <div>
+          <span class="eyebrow">Service targets</span>
+          <h2>SLA performance by priority</h2>
+        </div>
+        <span class="panel-caption">{{ sla()?.demoLabel ?? 'Demonstration targets' }}</span>
+      </div>
+
+      <div class="sla-cards">
+        @for (card of slaTotals(); track card.label) {
+          <div class="sla-card" [class]="'sla-card tone-' + card.tone">
+            <span>{{ card.label }}</span>
+            <strong>{{ loading() ? '—' : card.value }}</strong>
+            <small>{{ card.detail }}</small>
+          </div>
+        }
+      </div>
+
+      @if (loading()) {
+        <div class="rows-skeleton">
+          @for (item of [1, 2, 3]; track item) {
+            <div class="skeleton skeleton-row"></div>
+          }
+        </div>
+      } @else if (slaRows().length === 0) {
+        <div class="panel-empty"><app-icon name="clock" [size]="24" /> No SLA data for this period.</div>
+      } @else {
+        <div class="sla-table" role="table" aria-label="SLA performance">
+          <div class="sla-table-head" role="row">
+            <span>Priority</span>
+            <span>Cases</span>
+            <span>Ack. breaches</span>
+            <span>Resolution breaches</span>
+            <span>Compliance</span>
+          </div>
+          @for (row of slaRows(); track row.priority) {
+            <div class="sla-row" role="row">
+              <span class="sla-priority" [class]="'sla-priority p-' + row.priority">{{ row.label }}</span>
+              <span>{{ row.total }}</span>
+              <span>{{ row.ackBreached }} <small>of {{ row.ackDue }}</small></span>
+              <span>{{ row.resolutionBreached }} <small>of {{ row.resolutionDue }}</small></span>
+              <span class="sla-compliance">
+                <span class="sla-track"><i [style.width.%]="row.complianceWidth"></i></span>
+                <strong>{{ row.compliance }}</strong>
+              </span>
+            </div>
+          }
+        </div>
+      }
+
+      <p class="panel-note">
+        <app-icon name="info" [size]="13" /> {{ coverageNote() }}
+        {{ sla()?.demoLabel ?? 'These are CivicPulse demonstration targets, not official municipal SLAs.' }}
+      </p>
+    </section>
+
+    <p class="analytics-foot">
+      <app-icon name="shield" [size]="14" />
+      Analytics are role-scoped. Hotspot coordinates are generalised to roughly 100 m, and small
+      counts may be suppressed. <a routerLink="/map">Open the public city map</a>.
+    </p>
+  }
+</div>

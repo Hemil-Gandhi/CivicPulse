@@ -1,0 +1,202 @@
+<section class="auth-page">
+  <div class="auth-shell">
+    <aside class="auth-brand">
+      <div class="brand-grid" aria-hidden="true"></div>
+      <div class="brand-top">
+        <a routerLink="/" class="brand-lockup">
+          <span class="brand-mark">
+            <svg viewBox="0 0 32 32" aria-hidden="true">
+              <path d="M6 18h5l2.5-6 4 11 3-6H26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </span>
+          <span>
+            <strong>CivicPulse</strong>
+            <small>Vadodara</small>
+          </span>
+        </a>
+      </div>
+
+      <div class="brand-copy">
+        <span class="brand-eyebrow"><i></i> The city, in the open</span>
+        <h1>Fixing a city starts with <span>seeing it clearly.</span></h1>
+        <p>
+          Report what is broken, confirm what matters and follow every case from acknowledgement to a
+          verified fix.
+        </p>
+      </div>
+
+      <div class="brand-signal">
+        <div class="signal-head">
+          <span>Community signal</span>
+          <span class="signal-live"><i></i> Live</span>
+        </div>
+        <div class="signal-bars">
+          <span style="--h: 38%"></span>
+          <span style="--h: 58%"></span>
+          <span style="--h: 44%"></span>
+          <span style="--h: 72%"></span>
+          <span style="--h: 60%"></span>
+          <span style="--h: 88%"></span>
+          <span style="--h: 76%"></span>
+          <span style="--h: 96%"></span>
+          <span style="--h: 68%"></span>
+          <span style="--h: 82%"></span>
+          <span style="--h: 54%"></span>
+          <span style="--h: 70%"></span>
+        </div>
+        <div class="signal-meta">
+          <span><app-icon name="check-circle" [size]="14" /> Community verified</span>
+          <span><app-icon name="eye" [size]="14" /> Public by default</span>
+        </div>
+      </div>
+
+      <div class="brand-foot">
+        Demonstration environment · synthetic data · not an official municipal service
+      </div>
+    </aside>
+
+    <main class="auth-panel">
+      <div class="auth-panel-inner">
+        <a routerLink="/" class="auth-back">
+          <app-icon name="arrow-left" [size]="15" /> Back to CivicPulse
+        </a>
+
+        <header class="auth-head">
+          <span class="eyebrow">{{ isRegister() ? 'Create your account' : 'Welcome back' }}</span>
+          <h2>{{ isRegister() ? 'Join your neighbourhood.' : 'Sign in to CivicPulse.' }}</h2>
+          <p>
+            @if (isRegister()) {
+              Report issues, confirm what you see, and help verify fixes in your city.
+            } @else {
+              Follow your reports, confirm local issues, or open the city operations desk.
+            }
+          </p>
+        </header>
+
+        @if (error()) {
+          <div class="auth-alert" role="alert">
+            <app-icon name="alert-circle" [size]="17" />
+            <span>{{ error() }}</span>
+          </div>
+        }
+
+        <form (submit)="$event.preventDefault(); submit()" novalidate>
+          @if (isRegister()) {
+            <label class="auth-field">
+              <span>Full name</span>
+              <input
+                type="text"
+                autocomplete="name"
+                placeholder="e.g. Ananya Patel"
+                [value]="displayName()"
+                (input)="displayName.set($any($event.target).value)"
+              />
+            </label>
+          }
+
+          <label class="auth-field">
+            <span>Email address</span>
+            <input
+              type="email"
+              autocomplete="email"
+              placeholder="you@example.com"
+              [value]="email()"
+              (input)="email.set($any($event.target).value)"
+            />
+          </label>
+
+          <label class="auth-field">
+            <span>Password</span>
+            <span class="password-field">
+              <input
+                [type]="showPassword() ? 'text' : 'password'"
+                [attr.autocomplete]="isRegister() ? 'new-password' : 'current-password'"
+                placeholder="{{ isRegister() ? 'At least 10 characters' : 'Your password' }}"
+                [value]="password()"
+                (input)="password.set($any($event.target).value)"
+              />
+              <button
+                type="button"
+                class="password-toggle"
+                [attr.aria-label]="showPassword() ? 'Hide password' : 'Show password'"
+                (click)="showPassword.set(!showPassword())"
+              >
+                <app-icon [name]="showPassword() ? 'eye' : 'lock'" [size]="16" />
+              </button>
+            </span>
+            @if (passwordIssue()) {
+              <small class="field-warning">{{ passwordIssue() }}</small>
+            }
+            @if (isRegister() && !passwordIssue() && password().length > 0) {
+              <small class="field-ok"><app-icon name="check" [size]="12" /> Password looks good</small>
+            }
+          </label>
+
+          @if (isRegister()) {
+            <label class="auth-field">
+              <span>Confirm password</span>
+              <input
+                [type]="showPassword() ? 'text' : 'password'"
+                autocomplete="new-password"
+                placeholder="Repeat your password"
+                [value]="confirmPassword()"
+                (input)="confirmPassword.set($any($event.target).value)"
+              />
+              @if (confirmPassword().length > 0 && confirmPassword() !== password()) {
+                <small class="field-warning">The two passwords do not match.</small>
+              }
+            </label>
+
+            <p class="auth-terms">
+              By creating an account you agree that reports and media you submit may be published
+              publicly, and that you will not include other people’s personal information.
+            </p>
+          }
+
+          <button type="submit" class="btn btn-primary btn-block btn-lg" [disabled]="!canSubmit()">
+            @if (loading()) {
+              <span class="auth-spinner"></span> {{ isRegister() ? 'Creating account…' : 'Signing in…' }}
+            } @else {
+              {{ isRegister() ? 'Create account' : 'Sign in' }}
+              <app-icon name="arrow-right" [size]="17" />
+            }
+          </button>
+        </form>
+
+        <p class="auth-switch">
+          @if (isRegister()) {
+            Already have an account? <a routerLink="/login" [queryParams]="{ redirect: redirectTo() }">Sign in</a>
+          } @else {
+            New to CivicPulse? <a routerLink="/register" [queryParams]="{ redirect: redirectTo() }">Create an account</a>
+          }
+        </p>
+
+        @if (!isRegister()) {
+          <div class="demo-block">
+            <div class="demo-head">
+              <span class="eyebrow">Try a demo account</span>
+              <span class="demo-badge">Demo data</span>
+            </div>
+            <div class="demo-accounts">
+              @for (account of demoAccounts; track account.email) {
+                <button type="button" class="demo-account" (click)="fillDemo(account)">
+                  <span class="demo-avatar">{{ account.label.charAt(0) }}</span>
+                  <span class="demo-copy">
+                    <strong>{{ account.label }}</strong>
+                    <small>{{ account.role }}</small>
+                  </span>
+                  <app-icon name="arrow-up-right" [size]="14" />
+                </button>
+              }
+            </div>
+            <p class="demo-hint">
+              <app-icon name="info" [size]="13" />
+              Tap a role to fill its credentials. All non-admin demo users share the password
+              <code>CivicPulse&#64;123</code>.
+            </p>
+          </div>
+        }
+      </div>
+    </main>
+  </div>
+</section>

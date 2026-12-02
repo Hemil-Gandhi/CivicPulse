@@ -1,0 +1,428 @@
+@if (loading()) {
+  <div class="container detail-loading">
+    <div class="skeleton skeleton-line short"></div>
+    <div class="skeleton skeleton-title"></div>
+    <div class="skeleton skeleton-line medium"></div>
+    <div class="detail-loading-grid">
+      <div class="skeleton skeleton-panel"></div>
+      <div class="skeleton skeleton-panel small"></div>
+    </div>
+  </div>
+} @else if (error()) {
+  <div class="container detail-error">
+    <div class="empty-panel">
+      <app-icon name="alert-circle" [size]="36" />
+      <h3>This report could not be opened</h3>
+      <p>{{ error() }}</p>
+      <div class="empty-actions">
+        <a routerLink="/issues" class="btn btn-ghost"><app-icon name="arrow-left" [size]="16" /> All reports</a>
+        <button type="button" class="btn btn-primary" (click)="load()">Try again</button>
+      </div>
+    </div>
+  </div>
+} @else if (issue(); as item) {
+  <section class="detail-hero">
+    <div class="container">
+      <div class="breadcrumb">
+        <a routerLink="/">Home</a>
+        <app-icon name="chevron-right" [size]="13" />
+        <a routerLink="/issues">Reports</a>
+        <app-icon name="chevron-right" [size]="13" />
+        <span>{{ item.referenceCode }}</span>
+      </div>
+
+      <div class="detail-head">
+        <div class="detail-head-main">
+          <div class="detail-chips">
+            <span class="category-chip" [style.--cat]="item.category.color">
+              <app-icon [name]="item.category.icon" [size]="15" /> {{ item.category.name }}
+            </span>
+            <app-status [status]="item.status" />
+            <app-priority [priority]="item.priority" />
+            @if (item.isOwner) {
+              <span class="badge badge-neutral">Your report</span>
+            }
+          </div>
+
+          <h1>{{ item.title }}</h1>
+
+          <div class="detail-meta">
+            <span class="mono">{{ item.referenceCode }}</span>
+            <span><app-icon name="pin" [size]="15" /> {{ item.ward?.name ?? 'Vadodara' }}</span>
+            <span><app-icon name="clock" [size]="15" /> Reported {{ age(item.submittedAt) }}</span>
+            @if (item.assignedDepartment?.name) {
+              <span><app-icon name="building" [size]="15" /> {{ item.assignedDepartment?.name }}</span>
+            }
+          </div>
+        </div>
+
+        <div class="detail-head-actions">
+          <button type="button" class="btn btn-ghost" (click)="toggleFollow()">
+            <app-icon [name]="item.isFollowing ? 'check' : 'users'" [size]="17" />
+            {{ item.isFollowing ? 'Following' : 'Follow' }}
+            <span class="count-bubble">{{ item.followCount }}</span>
+          </button>
+          <button type="button" class="icon-button" aria-label="Copy report link" (click)="copyLink()">
+            <app-icon name="external" [size]="18" />
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="container detail-layout">
+    <div class="detail-main">
+      <section class="panel report-panel">
+        <div class="panel-heading">
+          <div>
+            <span class="eyebrow">The report</span>
+            <h2>What was reported</h2>
+          </div>
+          <span class="panel-caption">{{ date(item.submittedAt) }}</span>
+        </div>
+
+        <p class="report-copy">{{ item.description }}</p>
+
+        @if (photos().length > 0) {
+          <div class="photo-grid">
+            @for (photo of photos(); track photo.id) {
+              <a class="photo-tile" [href]="photo.publicUrl ?? photo.thumbnailUrl ?? '#'" target="_blank" rel="noopener">
+                <img [src]="mediaSource(photo)" [alt]="photo.caption ?? item.title" loading="lazy" />
+                @if (photo.caption) {
+                  <span>{{ photo.caption }}</span>
+                }
+              </a>
+            }
+          </div>
+        }
+
+        <dl class="detail-facts">
+          <div>
+            <dt>Category</dt>
+            <dd>{{ item.category.name }}</dd>
+          </div>
+          <div>
+            <dt>Ward</dt>
+            <dd>{{ item.ward?.name ?? 'Not assigned' }}</dd>
+          </div>
+          <div>
+            <dt>Location</dt>
+            <dd>{{ item.landmark || 'Pinned location' }}</dd>
+          </div>
+          <div>
+            <dt>Reported by</dt>
+            <dd>{{ item.reporter?.displayName ?? item.reporterDisplayName ?? 'Community member' }}</dd>
+          </div>
+          <div>
+            <dt>Department</dt>
+            <dd>{{ item.assignedDepartment?.name ?? 'Awaiting routing' }}</dd>
+          </div>
+          <div>
+            <dt>Last update</dt>
+            <dd>{{ age(item.updatedAt) }}</dd>
+          </div>
+        </dl>
+      </section>
+
+      <section class="panel location-panel">
+        <div class="panel-heading">
+          <div>
+            <span class="eyebrow">Location</span>
+            <h2>Where this is happening</h2>
+          </div>
+          <span class="panel-caption mono">
+            {{ item.location.coordinates[1] | number: '1.4-4' }},
+            {{ item.location.coordinates[0] | number: '1.4-4' }}
+          </span>
+        </div>
+
+        <div class="detail-map">
+          <app-map [issues]="mapIssues()" [center]="mapCenter()" [zoom]="15" [interactive]="false" />
+        </div>
+
+        <div class="location-meta">
+          <div class="location-pin">
+            <app-icon name="pin" [size]="18" />
+          </div>
+          <div>
+            <strong>{{ item.landmark || item.ward?.name || 'Pinned location' }}</strong>
+            <span>{{ item.ward?.name ? (item.ward?.name ?? '') + ' ward · ' : '' }}Vadodara, Gujarat</span>
+          </div>
+        </div>
+      </section>
+
+      @if (item.resolutionEvidence && item.resolutionEvidence.length > 0) {
+        <section class="panel">
+          <div class="panel-heading">
+            <div>
+              <span class="eyebrow">Completion evidence</span>
+              <h2>Work submitted by the city team</h2>
+            </div>
+          </div>
+          <div class="photo-grid">
+            @for (photo of resolutionPhotos(); track photo.id) {
+              <a class="photo-tile" [href]="photo.publicUrl ?? '#'" target="_blank" rel="noopener">
+                <img [src]="mediaSource(photo)" alt="Resolution evidence" loading="lazy" />
+              </a>
+            }
+          </div>
+        </section>
+      }
+
+      @if (item.canOperate) {
+        <section class="panel ops-panel">
+          <div class="panel-heading">
+            <div>
+              <span class="eyebrow">City operations</span>
+              <h2>Move this case forward</h2>
+            </div>
+            <span class="staff-chip"><app-icon name="shield" [size]="14" /> Staff access</span>
+          </div>
+
+          @if (staffActions().length > 0) {
+            <div class="ops-actions">
+              @for (action of staffActions(); track action.to) {
+                <button
+                  type="button"
+                  class="ops-action"
+                  [class.danger]="action.tone === 'danger'"
+                  [class.selected]="selectedAction()?.to === action.to"
+                  (click)="selectAction(action)"
+                >
+                  {{ action.label }}
+                </button>
+              }
+            </div>
+
+            @if (selectedAction(); as action) {
+              <div class="ops-form">
+                <label class="field">
+                  <span class="field-label">
+                    {{ action.requiresReason ? 'Public reason (required)' : 'Public update (optional)' }}
+                  </span>
+                  <textarea
+                    rows="3"
+                    [value]="actionNote()"
+                    (input)="actionNote.set($any($event.target).value)"
+                    placeholder="Explain what changed so residents can follow the decision…"
+                  ></textarea>
+                </label>
+
+                @if (action.requiresEvidence) {
+                  <label class="file-field">
+                    <app-icon name="camera" [size]="18" />
+                    <span>
+                      {{ evidenceFile()?.name ?? 'Attach a completion photo (required)' }}
+                    </span>
+                    <input type="file" accept="image/jpeg,image/png,image/webp" (change)="onEvidenceSelected($event)" />
+                  </label>
+                }
+
+                <div class="ops-form-actions">
+                  <button type="button" class="btn btn-ghost" (click)="cancelAction()">Cancel</button>
+                  <button type="button" class="btn btn-primary" [disabled]="actionBusy()" (click)="submitAction()">
+                    {{ actionBusy() ? 'Updating…' : action.label }}
+                  </button>
+                </div>
+              </div>
+            }
+          } @else {
+            <p class="empty-inline">
+              No staff transitions are available for this status with your current permissions.
+            </p>
+          }
+        </section>
+      }
+
+      <section class="panel">
+        <div class="panel-heading">
+          <div>
+            <span class="eyebrow">Case history</span>
+            <h2>How this report has moved</h2>
+          </div>
+          <span class="panel-caption">{{ item.timeline.length }} updates</span>
+        </div>
+
+        @if (item.timeline.length === 0) {
+          <p class="empty-inline">No public updates have been recorded yet.</p>
+        } @else {
+          <ol class="timeline">
+            @for (event of item.timeline; track event.id) {
+              <li class="timeline-item">
+                <span class="timeline-marker"><app-icon name="check" [size]="13" /></span>
+                <div class="timeline-content">
+                  <div class="timeline-title">
+                    {{ timelineName(event.eventType) }}
+                    @if (event.toStatus) {
+                      <span class="timeline-status">→ {{ statusName(event.toStatus) }}</span>
+                    }
+                  </div>
+                  @if (event.publicNote) {
+                    <p>{{ event.publicNote }}</p>
+                  }
+                  <div class="timeline-meta">
+                    {{ event.actorDisplayName || 'CivicPulse system' }} ·
+                    {{ dateTime(event.createdAt) }}
+                  </div>
+                </div>
+              </li>
+            }
+          </ol>
+        }
+      </section>
+
+      <section class="panel">
+        <div class="panel-heading">
+          <div>
+            <span class="eyebrow">Community voice</span>
+            <h2>What residents are saying</h2>
+          </div>
+          <span class="panel-caption">{{ item.observations.length }} observations</span>
+        </div>
+
+        @if (item.observations.length === 0) {
+          <div class="empty-inline-block">
+            <app-icon name="users" [size]="22" />
+            <p>No observations yet. If you have seen this issue, add the first confirmation.</p>
+          </div>
+        } @else {
+          <ul class="observation-list">
+            @for (observation of item.observations; track observation.id) {
+              <li>
+                <div class="observation-avatar">{{ observation.userDisplayName.charAt(0) }}</div>
+                <div class="observation-body">
+                  <div class="observation-head">
+                    <strong>{{ observation.userDisplayName }}</strong>
+                    @if (observation.isVerifiedContributor) {
+                      <span class="verified-chip"><app-icon name="check" [size]="11" /> Verified</span>
+                    }
+                    <span>{{ age(observation.createdAt) }}</span>
+                  </div>
+                  <div class="observation-type">{{ observationName(observation.type) }}</div>
+                  @if (observation.description) {
+                    <p>{{ observation.description }}</p>
+                  }
+                </div>
+              </li>
+            }
+          </ul>
+        }
+      </section>
+    </div>
+
+    <aside class="detail-aside">
+      <section class="aside-card progress-card">
+        <span class="eyebrow">Case progress</span>
+        <h3>{{ statusName(item.status) }}</h3>
+        <ol class="progress-steps">
+          @for (step of progress(); track step.label) {
+            <li [class.done]="step.done" [class.current]="step.current">
+              <span class="progress-dot">
+                @if (step.done) { <app-icon name="check" [size]="11" /> } @else { <i></i> }
+              </span>
+              <span>{{ step.label }}</span>
+            </li>
+          }
+        </ol>
+      </section>
+
+      <section class="aside-card community-card">
+        <span class="eyebrow">Community signal</span>
+        <div class="community-counts">
+          <div>
+            <strong>{{ item.confirmationCount }}</strong>
+            <span>confirmations</span>
+          </div>
+          <div>
+            <strong>{{ item.observationCount }}</strong>
+            <span>observations</span>
+          </div>
+          <div>
+            <strong>{{ item.followCount }}</strong>
+            <span>followers</span>
+          </div>
+        </div>
+
+        @if (item.status === 'resolved_pending_verification') {
+          <div class="resolution-verify">
+            <p>Did the city fix this properly?</p>
+            <button type="button" class="btn btn-primary btn-block" [disabled]="observationBusy()" (click)="addObservation('resolution_confirm')">
+              <app-icon name="check-circle" [size]="17" /> Confirm the fix
+            </button>
+            <button type="button" class="btn btn-ghost btn-block" (click)="challengeOpen.set(!challengeOpen())">
+              <app-icon name="flag" [size]="16" /> Challenge resolution
+            </button>
+            @if (challengeOpen()) {
+              <textarea
+                rows="3"
+                [value]="challengeNote()"
+                (input)="challengeNote.set($any($event.target).value)"
+                placeholder="What still needs fixing?"
+              ></textarea>
+              <button type="button" class="btn btn-primary btn-block" [disabled]="observationBusy()" (click)="challengeResolution()">
+                Submit challenge
+              </button>
+            }
+          </div>
+        } @else {
+          <button type="button" class="btn btn-primary btn-block" [disabled]="observationBusy()" (click)="addObservation('confirm')">
+            <app-icon name="check-circle" [size]="17" /> I can confirm this
+          </button>
+          <button type="button" class="btn btn-ghost btn-block" [disabled]="observationBusy()" (click)="addObservation('still_present')">
+            <app-icon name="eye" [size]="16" /> Still present
+          </button>
+        }
+
+        @if (!auth.isLoggedIn()) {
+          <p class="aside-hint">
+            <app-icon name="lock" [size]="13" />
+            <a [routerLink]="['/login']" [queryParams]="{ redirect: '/issues/' + item.id }">Sign in</a>
+            to confirm or follow this report.
+          </p>
+        }
+      </section>
+
+      <section class="aside-card">
+        <span class="eyebrow">Service target</span>
+        <div class="sla-state" [class]="'sla-state sla-' + (item.sla?.state ?? 'not_applicable')">
+          <span class="sla-dot"></span>
+          {{ slaLabel(item.sla?.state) }}
+        </div>
+        <dl class="aside-facts">
+          <div>
+            <dt>Acknowledge by</dt>
+            <dd>{{ dateTime(item.sla?.acknowledgementDueAt) }}</dd>
+          </div>
+          <div>
+            <dt>Resolve by</dt>
+            <dd>{{ dateTime(item.sla?.resolutionDueAt) }}</dd>
+          </div>
+          <div>
+            <dt>Submitted</dt>
+            <dd>{{ date(item.submittedAt) }}</dd>
+          </div>
+        </dl>
+        <p class="aside-note">
+          CivicPulse demonstration target, not an official municipal SLA.
+        </p>
+      </section>
+
+      <section class="aside-card reporter-card">
+        <span class="eyebrow">Reported by</span>
+        <div class="reporter-row">
+          <div class="reporter-avatar">{{ (item.reporter?.displayName ?? 'C').charAt(0) }}</div>
+          <div>
+            <strong>{{ item.reporter?.displayName ?? 'Community member' }}</strong>
+            <span>{{ item.reporter?.isVerified ? 'Verified resident' : 'Resident reporter' }}</span>
+          </div>
+        </div>
+        @if (item.assignedDepartment?.name) {
+          <div class="assigned-row">
+            <app-icon name="building" [size]="16" />
+            <span>Routed to <strong>{{ item.assignedDepartment?.name }}</strong></span>
+          </div>
+        }
+      </section>
+    </aside>
+  </div>
+}

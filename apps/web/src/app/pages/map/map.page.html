@@ -1,0 +1,147 @@
+<section class="map-page">
+  <div class="map-toolbar">
+    <div class="map-heading">
+      <div>
+        <span class="eyebrow">City view</span>
+        <h1>Every report, on the map.</h1>
+        <p>Explore what residents have flagged across Vadodara. Pins are privacy-generalised to roughly 100 metres.</p>
+      </div>
+      <a routerLink="/issues" class="btn btn-ghost">
+        <app-icon name="issues" [size]="16" /> List view
+      </a>
+    </div>
+
+    <div class="map-filters">
+      <label class="select-field">
+        <span>Category</span>
+        <select [value]="categoryId()" (change)="setCategory($any($event.target).value)">
+          <option value="">All categories</option>
+          @for (category of categories(); track category.id) {
+            <option [value]="category.id">
+              {{ category.name }}{{ countFor(category.id) ? ' (' + countFor(category.id) + ')' : '' }}
+            </option>
+          }
+        </select>
+      </label>
+
+      <label class="select-field">
+        <span>Status</span>
+        <select [value]="status()" (change)="setStatus($any($event.target).value)">
+          @for (option of statusOptions; track option.value) {
+            <option [value]="option.value">{{ option.label }}</option>
+          }
+        </select>
+      </label>
+
+      @if (activeFilterCount() > 0) {
+        <button type="button" class="filter-clear" (click)="clearFilters()">
+          <app-icon name="close" [size]="14" /> Reset
+        </button>
+      }
+    </div>
+  </div>
+
+  <div class="map-body">
+    <aside class="map-side">
+      <div class="map-side-head">
+        <div>
+          <strong>{{ total() }}</strong>
+          <span>{{ total() === 1 ? 'report' : 'reports' }} in view</span>
+        </div>
+        @if (loading()) {
+          <span class="map-live loading"><span></span> Loading</span>
+        } @else {
+          <span class="map-live"><span></span> Live data</span>
+        }
+      </div>
+
+      @if (selected(); as issue) {
+        <article class="map-selected" [style.--cat]="issue.category.color">
+          <div class="map-selected-head">
+            <span class="map-selected-cat">
+              <app-icon [name]="issue.category.icon" [size]="14" /> {{ issue.category.name }}
+            </span>
+            <button type="button" class="map-selected-close" aria-label="Close selection" (click)="selected.set(null)">
+              <app-icon name="close" [size]="14" />
+            </button>
+          </div>
+          <h3>{{ issue.title }}</h3>
+          <div class="map-selected-meta">
+            <app-status [status]="issue.status" />
+            <span>{{ issue.ward?.name ?? 'Vadodara' }}</span>
+            <span>{{ age(issue.submittedAt) }}</span>
+          </div>
+          <a class="btn btn-primary btn-block" [routerLink]="['/issues', issue.id]">
+            Open report <app-icon name="arrow-right" [size]="15" />
+          </a>
+        </article>
+      }
+
+      @if (error()) {
+        <div class="map-empty">
+          <app-icon name="alert-circle" [size]="26" />
+          <p>{{ error() }}</p>
+          <button type="button" class="btn btn-ghost" (click)="load()">Try again</button>
+        </div>
+      } @else if (!loading() && issues().length === 0) {
+        <div class="map-empty">
+          <app-icon name="map" [size]="26" />
+          <p>No reports match this view yet.</p>
+          <button type="button" class="btn btn-ghost" (click)="clearFilters()">Reset filters</button>
+        </div>
+      } @else {
+        <div class="map-list">
+          @if (loading()) {
+            @for (item of [1, 2, 3, 4, 5]; track item) {
+              <div class="map-skeleton">
+                <span class="skeleton skeleton-dot"></span>
+                <div>
+                  <span class="skeleton skeleton-line short"></span>
+                  <span class="skeleton skeleton-line medium"></span>
+                </div>
+              </div>
+            }
+          } @else {
+            @for (issue of issues(); track issue.id) {
+              <button
+                type="button"
+                class="map-item"
+                [class.active]="selected()?.id === issue.id"
+                [style.--cat]="issue.category.color"
+                (click)="select(issue)"
+              >
+                <span class="map-item-icon" [style.background]="'color-mix(in srgb, ' + issue.category.color + ' 12%, white)'" [style.color]="issue.category.color">
+                  <app-icon [name]="issue.category.icon" [size]="17" />
+                </span>
+                <span class="map-item-copy">
+                  <strong>{{ issue.title }}</strong>
+                  <small>{{ issue.referenceCode }} · {{ age(issue.submittedAt) }}</small>
+                </span>
+                <app-status [status]="issue.status" />
+              </button>
+            }
+          }
+        </div>
+        @if (total() > issues().length) {
+          <p class="map-limit">
+            Showing the {{ issues().length }} most recent reports. Use the filters to narrow the view.
+          </p>
+        }
+      }
+    </aside>
+
+    <div class="map-stage">
+      <app-map
+        [issues]="issues()"
+        [zoom]="12.2"
+        (issueSelected)="select($event)"
+      />
+
+      <div class="map-legend">
+        @for (category of categories().slice(0, 6); track category.id) {
+          <span [style.--cat]="category.color"><i></i>{{ category.name }}</span>
+        }
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,255 @@
+<a class="skip-link" href="#main-content">Skip to main content</a>
+
+@if (!isAuthRoute()) {
+  <header class="site-header">
+    <div class="header-glow" aria-hidden="true"></div>
+    <div class="container header-inner">
+      <a routerLink="/" class="brand" aria-label="CivicPulse home" (click)="closeMenus()">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32">
+            <path
+              d="M5 18h5l2.5-6 4 11 3-6H27"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.7"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </span>
+        <span class="brand-copy">
+          <strong>CivicPulse</strong>
+          <small>Vadodara</small>
+        </span>
+      </a>
+
+      <nav class="primary-nav" aria-label="Primary navigation">
+        <a
+          routerLink="/"
+          routerLinkActive="active"
+          [routerLinkActiveOptions]="{ exact: true }"
+          (click)="closeMenus()"
+        >
+          <app-icon name="home" [size]="16" /> Home
+        </a>
+        <a routerLink="/issues" routerLinkActive="active" (click)="closeMenus()">
+          <app-icon name="issues" [size]="16" /> Reports
+        </a>
+        <a routerLink="/map" routerLinkActive="active" (click)="closeMenus()">
+          <app-icon name="map" [size]="16" /> City map
+        </a>
+        @if (auth.canViewOperations()) {
+          <a routerLink="/operations" routerLinkActive="active" (click)="closeMenus()">
+            <app-icon name="shield" [size]="16" /> Operations
+          </a>
+        }
+        @if (auth.canViewAnalytics()) {
+          <a routerLink="/analytics" routerLinkActive="active" (click)="closeMenus()">
+            <app-icon name="chart" [size]="16" /> Analytics
+          </a>
+        }
+      </nav>
+
+      <div class="header-actions">
+        @if (auth.isLoggedIn()) {
+          <div class="account-menu">
+            <button
+              type="button"
+              class="account-trigger"
+              [attr.aria-expanded]="accountOpen()"
+              aria-haspopup="menu"
+              (click)="toggleAccount(); $event.stopPropagation()"
+            >
+              <span class="account-avatar">{{ initials() }}</span>
+              <span class="account-copy">
+                <strong>{{ auth.user()?.displayName }}</strong>
+                <small>{{ auth.displayRole() }}</small>
+              </span>
+              <app-icon name="chevron-down" [size]="14" [class.rotate]="accountOpen()" />
+            </button>
+
+            @if (accountOpen()) {
+              <div class="account-panel" role="menu">
+                <div class="account-panel-head">
+                  <span class="account-avatar large">{{ initials() }}</span>
+                  <div>
+                    <strong>{{ auth.user()?.displayName }}</strong>
+                    <span>{{ auth.user()?.email }}</span>
+                  </div>
+                </div>
+                <div class="account-panel-links">
+                  <a routerLink="/report" role="menuitem" (click)="closeMenus()">
+                    <app-icon name="plus-circle" [size]="16" /> Report an issue
+                  </a>
+                  @if (auth.canViewOperations()) {
+                    <a routerLink="/operations" role="menuitem" (click)="closeMenus()">
+                      <app-icon name="inbox" [size]="16" /> Operations queue
+                    </a>
+                  }
+                  @if (auth.canViewAnalytics()) {
+                    <a routerLink="/analytics" role="menuitem" (click)="closeMenus()">
+                      <app-icon name="chart" [size]="16" /> Civic analytics
+                    </a>
+                  }
+                  <a routerLink="/api/v1/docs" target="_blank" rel="noopener" role="menuitem">
+                    <app-icon name="external" [size]="16" /> API documentation
+                  </a>
+                </div>
+                <button type="button" class="account-signout" role="menuitem" (click)="logout()">
+                  <app-icon name="logout" [size]="16" /> Sign out
+                </button>
+              </div>
+            }
+          </div>
+        } @else {
+          <a routerLink="/login" class="btn btn-ghost signin-link" (click)="closeMenus()">Sign in</a>
+        }
+
+        <a routerLink="/report" class="btn btn-primary header-cta" (click)="closeMenus()">
+          <app-icon name="plus" [size]="16" /> Report an issue
+        </a>
+
+        <button
+          type="button"
+          class="mobile-toggle"
+          [attr.aria-expanded]="mobileOpen()"
+          aria-controls="mobile-navigation"
+          [attr.aria-label]="mobileOpen() ? 'Close menu' : 'Open menu'"
+          (click)="toggleMobile()"
+        >
+          <app-icon [name]="mobileOpen() ? 'close' : 'menu'" [size]="22" />
+        </button>
+      </div>
+    </div>
+
+    @if (mobileOpen()) {
+      <div class="mobile-nav-wrap" id="mobile-navigation">
+        <nav class="mobile-nav" aria-label="Mobile navigation">
+          <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" (click)="closeMenus()">
+            <app-icon name="home" [size]="18" /> Home
+          </a>
+          <a routerLink="/issues" routerLinkActive="active" (click)="closeMenus()">
+            <app-icon name="issues" [size]="18" /> Community reports
+          </a>
+          <a routerLink="/map" routerLinkActive="active" (click)="closeMenus()">
+            <app-icon name="map" [size]="18" /> City map
+          </a>
+          @if (auth.canViewOperations()) {
+            <a routerLink="/operations" routerLinkActive="active" (click)="closeMenus()">
+              <app-icon name="shield" [size]="18" /> Operations queue
+            </a>
+          }
+          @if (auth.canViewAnalytics()) {
+            <a routerLink="/analytics" routerLinkActive="active" (click)="closeMenus()">
+              <app-icon name="chart" [size]="18" /> Civic analytics
+            </a>
+          }
+        </nav>
+
+        <div class="mobile-account">
+          @if (auth.isLoggedIn()) {
+            <div class="mobile-user">
+              <span class="account-avatar">{{ initials() }}</span>
+              <div>
+                <strong>{{ auth.user()?.displayName }}</strong>
+                <span>{{ auth.user()?.email }}</span>
+              </div>
+            </div>
+            <button type="button" class="btn btn-ghost btn-block" (click)="logout()">
+              <app-icon name="logout" [size]="16" /> Sign out
+            </button>
+          } @else {
+            <a routerLink="/login" class="btn btn-ghost btn-block" (click)="closeMenus()">
+              <app-icon name="user" [size]="16" /> Sign in
+            </a>
+            <a routerLink="/register" class="btn btn-primary btn-block" (click)="closeMenus()">
+              Create an account
+            </a>
+          }
+        </div>
+      </div>
+    }
+  </header>
+}
+
+<main id="main-content" [class.auth-main]="isAuthRoute()">
+  <router-outlet />
+</main>
+
+@if (!isAuthRoute()) {
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <a routerLink="/" class="brand footer-brand-link">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32">
+              <path
+                d="M5 18h5l2.5-6 4 11 3-6H27"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.7"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </span>
+          <span class="brand-copy"><strong>CivicPulse</strong><small>Vadodara</small></span>
+        </a>
+        <p>
+          A public civic reporting and verification platform. See what is broken, confirm what
+          matters, and follow every case to a verified fix.
+        </p>
+        <span class="footer-demo"><app-icon name="info" [size]="13" /> Synthetic demonstration data</span>
+      </div>
+
+      <div class="footer-column">
+        <span class="footer-title">Explore</span>
+        <a routerLink="/issues">Community reports</a>
+        <a routerLink="/map">City map</a>
+        <a routerLink="/report">Report an issue</a>
+      </div>
+
+      <div class="footer-column">
+        <span class="footer-title">City teams</span>
+        @if (auth.canViewOperations()) {
+          <a routerLink="/operations">Operations queue</a>
+        } @else {
+          <a routerLink="/login">Staff sign in</a>
+        }
+        @if (auth.canViewAnalytics()) {
+          <a routerLink="/analytics">Civic analytics</a>
+        }
+        <a routerLink="/api/v1/docs" target="_blank" rel="noopener">API documentation</a>
+      </div>
+
+      <div class="footer-column">
+        <span class="footer-title">The fine print</span>
+        <a routerLink="/api/v1/openapi.json" target="_blank" rel="noopener">OpenAPI specification</a>
+        <a routerLink="/health" target="_blank" rel="noopener">Service health</a>
+        <span class="footer-note">
+          Service targets are CivicPulse demonstration targets, not official municipal SLAs.
+        </span>
+      </div>
+    </div>
+
+    <div class="container footer-bottom">
+      <span>© {{ year }} CivicPulse. Built for open, accountable cities.</span>
+      <span>Vadodara · Gujarat · India</span>
+    </div>
+  </footer>
+}
+
+<div class="toast-stack" aria-live="polite" aria-atomic="false">
+  @for (item of toast.toasts(); track item.id) {
+    <div class="toast" [class]="'toast toast-' + item.tone" role="status">
+      <span class="toast-icon"><app-icon [name]="toastIcon(item.tone)" [size]="18" /></span>
+      <div class="toast-copy">
+        <strong>{{ item.title }}</strong>
+        <span>{{ item.message }}</span>
+      </div>
+      <button type="button" class="toast-close" aria-label="Dismiss notification" (click)="toast.dismiss(item.id)">
+        <app-icon name="close" [size]="14" />
+      </button>
+    </div>
+  }
+</div>

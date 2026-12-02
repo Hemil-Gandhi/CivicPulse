@@ -1,0 +1,27 @@
+<section class="not-found">
+  <div class="grid-glow" aria-hidden="true"></div>
+  <div class="container not-found-inner">
+    <div class="not-found-code" aria-hidden="true">404</div>
+    <span class="eyebrow"><app-icon name="map" [size]="14" /> Off the civic map</span>
+    <h1>This street doesn't exist yet.</h1>
+    <p>
+      The page you followed may have moved, been renamed, or never made it into the city record.
+      Head back to the public reports and keep exploring.
+    </p>
+    <div class="not-found-actions">
+      <a routerLink="/" class="btn btn-primary btn-lg">
+        <app-icon name="home" [size]="17" /> Back to CivicPulse
+      </a>
+      <a routerLink="/issues" class="btn btn-ghost btn-lg">
+        <app-icon name="issues" [size]="17" /> Browse reports
+      </a>
+    </div>
+    <div class="not-found-links">
+      <a routerLink="/map"><app-icon name="map" [size]="14" /> City map</a>
+      <a routerLink="/report"><app-icon name="plus" [size]="14" /> Report an issue</a>
+      <a routerLink="/api/v1/docs" target="_blank" rel="noopener">
+        <app-icon name="external" [size]="14" /> API documentation
+      </a>
+    </div>
+  </div>
+</section>

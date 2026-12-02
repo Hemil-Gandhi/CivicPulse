@@ -1,0 +1,33 @@
+{
+  "name": "civicpulse",
+  "version": "1.0.0",
+  "private": true,
+  "description": "CivicPulse - civic issue reporting, community verification and civic intelligence platform",
+  "workspaces": [
+    "apps/api",
+    "apps/web",
+    "packages/contracts"
+  ],
+  "scripts": {
+    "dev": "concurrently -n API,WEB -c blue,green \"npm run dev -w @civicpulse/api\" \"npm run start -w @civicpulse/web\"",
+    "dev:api": "npm run dev -w @civicpulse/api",
+    "dev:web": "npm run start -w @civicpulse/web",
+    "build": "npm run build -w @civicpulse/api && npm run build -w @civicpulse/web",
+    "build:api": "npm run build -w @civicpulse/api",
+    "build:web": "npm run build -w @civicpulse/web",
+    "start": "npm run start -w @civicpulse/api",
+    "seed": "npm run seed -w @civicpulse/api",
+    "test": "npm run test -w @civicpulse/api",
+    "test:watch": "npm run test:watch -w @civicpulse/api",
+    "typecheck": "npm run typecheck -w @civicpulse/api && npm run typecheck -w @civicpulse/web",
+    "lint": "npm run lint -w @civicpulse/api",
+    "verify": "npm run typecheck && npm run test && npm run build",
+    "clean": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true});require('fs').rmSync('apps/web/dist',{recursive:true,force:true});require('fs').rmSync('apps/api/dist',{recursive:true,force:true})\""
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  },
+  "engines": {
+    "node": ">=20.19.0"
+  }
+}

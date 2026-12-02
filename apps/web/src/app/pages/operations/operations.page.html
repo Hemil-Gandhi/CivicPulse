@@ -1,0 +1,222 @@
+<section class="ops-hero">
+  <div class="container">
+    <div class="ops-hero-row">
+      <div>
+        <span class="eyebrow"><app-icon name="shield" [size]="13" /> City operations</span>
+        <h1>The work queue, in one place.</h1>
+        <p>
+          Triage incoming reports, protect service targets and move every case toward a verified
+          resolution.
+        </p>
+      </div>
+      <div class="ops-hero-side">
+        <span class="ops-role"><app-icon name="user" [size]="14" /> {{ auth.displayRole() }}</span>
+        @if (auth.canViewAnalytics()) {
+          <a routerLink="/analytics" class="btn btn-ghost">
+            <app-icon name="chart" [size]="16" /> Analytics
+          </a>
+        }
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="container ops-body">
+  <div class="queue-cards">
+    @for (card of cards(); track card.key) {
+      <button
+        type="button"
+        class="queue-card"
+        [class]="'queue-card tone-' + card.tone"
+        [class.active]="view() === card.key"
+        (click)="setView(card.key)"
+      >
+        <span class="queue-card-icon"><app-icon [name]="card.icon" [size]="19" /></span>
+        <span class="queue-card-copy">
+          <strong>{{ card.value }}</strong>
+          <span>{{ card.label }}</span>
+        </span>
+        <app-icon name="chevron-right" [size]="15" class="queue-card-arrow" />
+      </button>
+    }
+  </div>
+
+  <div class="queue-panel">
+    <div class="queue-toolbar">
+      <label class="search-field">
+        <app-icon name="search" [size]="17" />
+        <input
+          type="search"
+          placeholder="Search case, street or reference"
+          [value]="query()"
+          (input)="onSearch($any($event.target).value)"
+        />
+      </label>
+
+      <label class="select-field">
+        <span>Status</span>
+        <select [value]="statusFilter()" (change)="setStatus($any($event.target).value)">
+          @for (option of statusFilters; track option.value) {
+            <option [value]="option.value">{{ option.label }}</option>
+          }
+        </select>
+      </label>
+
+      <label class="select-field">
+        <span>Priority</span>
+        <select [value]="priority()" (change)="setPriority($any($event.target).value)">
+          @for (option of priorities; track option.value) {
+            <option [value]="option.value">{{ option.label }}</option>
+          }
+        </select>
+      </label>
+
+      <label class="select-field">
+        <span>Sort</span>
+        <select [value]="sort()" (change)="setSort($any($event.target).value)">
+          <option value="sla">Service target</option>
+          <option value="priority">Priority</option>
+          <option value="oldest">Oldest first</option>
+          <option value="newest">Newest first</option>
+          <option value="updated">Recently updated</option>
+        </select>
+      </label>
+
+      <button type="button" class="btn btn-ghost refresh-btn" (click)="load()" [disabled]="loading()">
+        <app-icon name="refresh" [size]="15" /> Refresh
+      </button>
+
+      @if (hasFilters()) {
+        <button type="button" class="filter-clear" (click)="clearFilters()">
+          <app-icon name="close" [size]="14" /> Clear
+        </button>
+      }
+    </div>
+
+    <div class="queue-summary">
+      <p>
+        @if (loading()) {
+          Loading the queue…
+        } @else if (total() === 0) {
+          No cases match these filters
+        } @else {
+          Showing <strong>{{ showingFrom() }}–{{ showingTo() }}</strong> of
+          <strong>{{ total() }}</strong> cases
+        }
+      </p>
+      <span class="queue-summary-note">
+        <app-icon name="info" [size]="13" /> Service targets are demonstration targets, not official SLAs.
+      </span>
+    </div>
+
+    @if (error()) {
+      <div class="queue-empty">
+        <app-icon name="alert-circle" [size]="30" />
+        <h3>The queue could not be loaded</h3>
+        <p>{{ error() }}</p>
+        <button type="button" class="btn btn-ghost" (click)="load()">Try again</button>
+      </div>
+    } @else if (loading()) {
+      <div class="queue-loading">
+        @for (item of [1, 2, 3, 4, 5, 6]; track item) {
+          <div class="queue-skeleton">
+            <span class="skeleton skeleton-dot"></span>
+            <div>
+              <span class="skeleton skeleton-line medium"></span>
+              <span class="skeleton skeleton-line short"></span>
+            </div>
+            <span class="skeleton skeleton-pill"></span>
+          </div>
+        }
+      </div>
+    } @else if (items().length === 0) {
+      <div class="queue-empty">
+        <app-icon name="inbox" [size]="30" />
+        <h3>Queue is clear</h3>
+        <p>No cases match this view. Try clearing the filters or checking a different status group.</p>
+        <button type="button" class="btn btn-ghost" (click)="clearFilters()">Show active queue</button>
+      </div>
+    } @else {
+      <div class="queue-table" role="table" aria-label="Operations queue">
+        <div class="queue-table-head" role="row">
+          <span role="columnheader">Case</span>
+          <span role="columnheader">Status</span>
+          <span role="columnheader">Priority</span>
+          <span role="columnheader">Owner</span>
+          <span role="columnheader">Service target</span>
+          <span role="columnheader"></span>
+        </div>
+
+        @for (item of items(); track item.id) {
+          <button type="button" class="queue-row" role="row" (click)="open(item)">
+            <span class="queue-case" role="cell">
+              <span class="queue-case-icon" [style.--cat]="item.category.color">
+                <app-icon [name]="item.category.icon" [size]="18" />
+              </span>
+              <span class="queue-case-copy">
+                <span class="queue-case-ref">{{ item.referenceCode }}</span>
+                <strong>{{ item.title }}</strong>
+                <small>
+                  {{ item.category.name }}
+                  @if (item.ward?.name) { · {{ item.ward?.name }} }
+                  · updated {{ age(item.updatedAt) }}
+                </small>
+              </span>
+            </span>
+
+            <span role="cell"><app-status [status]="item.status" /></span>
+            <span role="cell"><app-priority [priority]="item.priority" /></span>
+
+            <span class="queue-owner" role="cell">
+              @if (item.assignee || item.assignedTeam) {
+                <span class="owner-avatar">{{ assigneeInitials(item) }}</span>
+                <span>{{ assigneeName(item) }}</span>
+              } @else {
+                <span class="owner-avatar unassigned">–</span>
+                <span class="owner-unassigned">Unassigned</span>
+              }
+            </span>
+
+            <span class="queue-sla" [class]="'queue-sla sla-' + (item.sla?.state ?? 'not_applicable')" role="cell">
+              <span class="sla-dot"></span>
+              <span>
+                <strong>{{ slaLabel(item.sla?.state) }}</strong>
+                <small>{{ dueDate(item.sla?.resolutionDueAt) }}</small>
+              </span>
+            </span>
+
+            <app-icon name="chevron-right" [size]="16" class="queue-arrow" />
+          </button>
+        }
+      </div>
+
+      @if (totalPages() > 1) {
+        <nav class="pagination" aria-label="Operations pages">
+          <button type="button" class="page-btn" [disabled]="page() === 1" (click)="goToPage(page() - 1)">
+            <app-icon name="arrow-left" [size]="15" /> Previous
+          </button>
+          <div class="page-numbers">
+            @for (number of pageNumbers(); track number) {
+              <button
+                type="button"
+                class="page-number"
+                [class.active]="number === page()"
+                (click)="goToPage(number)"
+              >
+                {{ number }}
+              </button>
+            }
+          </div>
+          <button
+            type="button"
+            class="page-btn"
+            [disabled]="page() === totalPages()"
+            (click)="goToPage(page() + 1)"
+          >
+            Next <app-icon name="arrow-right" [size]="15" />
+          </button>
+        </nav>
+      }
+    }
+  </div>
+</div>

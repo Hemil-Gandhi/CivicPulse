@@ -1,0 +1,110 @@
+.not-found {
+  position: relative;
+  display: flex;
+  min-height: calc(100vh - 74px);
+  overflow: hidden;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 0 80px;
+  background:
+    radial-gradient(circle at 18% 12%, rgba(20, 184, 166, 0.1), transparent 34%),
+    radial-gradient(circle at 88% 84%, rgba(14, 116, 144, 0.08), transparent 32%),
+    #f7faf8;
+}
+
+.grid-glow {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(15, 118, 110, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(15, 118, 110, 0.04) 1px, transparent 1px);
+  background-size: 46px 46px;
+  mask-image: radial-gradient(circle at 50% 45%, black, transparent 72%);
+  pointer-events: none;
+}
+
+.not-found-inner {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  max-width: 760px;
+  align-items: center;
+  flex-direction: column;
+  text-align: center;
+}
+
+.not-found-code {
+  margin-bottom: -8px;
+  background: linear-gradient(160deg, rgba(15, 118, 110, 0.27), rgba(15, 118, 110, 0.03));
+  background-clip: text;
+  color: transparent;
+  font-family: var(--font-display);
+  font-size: clamp(7rem, 19vw, 13rem);
+  font-weight: 800;
+  letter-spacing: -0.08em;
+  line-height: 0.82;
+  user-select: none;
+}
+
+.not-found h1 {
+  max-width: 620px;
+  margin: 14px 0 12px;
+  font-size: clamp(2rem, 4.5vw, 3.15rem);
+  letter-spacing: -0.045em;
+}
+
+.not-found p {
+  max-width: 570px;
+  color: var(--muted);
+  font-size: 0.92rem;
+  line-height: 1.7;
+}
+
+.not-found-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 24px;
+}
+
+.not-found-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 22px;
+  margin-top: 30px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(15, 118, 110, 0.1);
+}
+
+.not-found-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 650;
+}
+
+.not-found-links a:hover {
+  color: var(--brand);
+}
+
+@media (max-width: 620px) {
+  .not-found {
+    min-height: calc(100vh - 64px);
+    padding: 42px 0 60px;
+  }
+
+  .not-found-actions {
+    width: 100%;
+    flex-direction: column;
+  }
+
+  .not-found-actions .btn {
+    width: 100%;
+  }
+}

@@ -1,0 +1,212 @@
+<section class="hero">
+  <div class="container hero-grid">
+    <div class="hero-copy">
+      <div class="eyebrow"><span class="live-dot"></span> Vadodara civic intelligence</div>
+      <h1>See what’s happening.<br /><span>Help move the city forward.</span></h1>
+      <p class="hero-lede">
+        Report local issues, confirm what matters, and follow every case from acknowledgement to
+        verified resolution.
+      </p>
+      <div class="hero-actions">
+        <a routerLink="/report" class="btn btn-primary btn-lg">
+          <app-icon name="plus" [size]="18" /> Report an issue
+        </a>
+        <a routerLink="/issues" class="btn btn-ghost btn-lg">
+          Explore reports <app-icon name="arrow-right" [size]="18" />
+        </a>
+      </div>
+      <div class="hero-trust">
+        <span><app-icon name="shield" [size]="17" /> Community verified</span>
+        <span><app-icon name="eye" [size]="17" /> Public by default</span>
+        <span><app-icon name="users" [size]="17" /> Built with residents</span>
+      </div>
+    </div>
+
+    <div class="pulse-card">
+      <div class="pulse-head">
+        <div>
+          <span class="pulse-kicker">Live civic pulse</span>
+          <strong>{{ summary()?.city?.name ?? 'Vadodara' }}</strong>
+        </div>
+        <span class="live-pill"><span></span> Live</span>
+      </div>
+
+      <div class="pulse-map" aria-hidden="true">
+        <svg viewBox="0 0 360 230" preserveAspectRatio="none" class="pulse-grid">
+          <defs>
+            <pattern id="cityGrid" width="36" height="36" patternUnits="userSpaceOnUse">
+              <path d="M 36 0 L 0 0 0 36" fill="none" stroke="rgba(15,118,110,.12)" stroke-width="1" />
+            </pattern>
+            <linearGradient id="river" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#7dd3fc" stop-opacity=".75" />
+              <stop offset="100%" stop-color="#0ea5e9" stop-opacity=".25" />
+            </linearGradient>
+          </defs>
+          <rect width="360" height="230" fill="url(#cityGrid)" rx="18" />
+          <path d="M-20 168 C 60 145, 105 186, 165 158 S 275 110, 390 138" fill="none" stroke="url(#river)" stroke-width="16" stroke-linecap="round" />
+          <path d="M-20 168 C 60 145, 105 186, 165 158 S 275 110, 390 138" fill="none" stroke="rgba(255,255,255,.65)" stroke-width="2" stroke-dasharray="3 8" />
+          <path d="M30 0v230M100 0v230M175 0v230M250 0v230M325 0v230" stroke="rgba(15,118,110,.08)" stroke-width="1" />
+          <path d="M0 60h360M0 120h360M0 185h360" stroke="rgba(15,118,110,.08)" stroke-width="1" />
+        </svg>
+        <span class="pulse-pin pin-a" style="--pin:#b45309"><i></i></span>
+        <span class="pulse-pin pin-b" style="--pin:#0369a1"><i></i></span>
+        <span class="pulse-pin pin-c" style="--pin:#be123c"><i></i></span>
+        <span class="pulse-pin pin-d" style="--pin:#15803d"><i></i></span>
+        <span class="pulse-pin pin-e" style="--pin:#7c3aed"><i></i></span>
+        <span class="pulse-ring ring-a"></span>
+        <span class="pulse-ring ring-b"></span>
+      </div>
+
+      <div class="pulse-stats">
+        <div>
+          <strong>{{ summary()?.totals?.open ?? '—' }}</strong>
+          <span>open cases</span>
+        </div>
+        <div>
+          <strong>{{ summary()?.totals?.resolved ?? '—' }}</strong>
+          <span>resolved</span>
+        </div>
+        <div>
+          <strong>{{ openShare() }}%</strong>
+          <span>active share</span>
+        </div>
+      </div>
+      <div class="pulse-foot">
+        <app-icon name="sparkle" [size]="15" /> Updated from live civic reports
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="container stats-band" aria-label="City summary">
+  @for (stat of stats(); track stat.label) {
+    <div class="stat-card" [class]="'stat-card tone-' + stat.tone">
+      <div class="stat-icon"><app-icon [name]="stat.icon" [size]="21" /></div>
+      <div class="stat-copy">
+        <span>{{ stat.label }}</span>
+        <strong>{{ stat.value }}</strong>
+        <small>{{ stat.hint }}</small>
+      </div>
+    </div>
+  }
+</section>
+
+<section class="section container">
+  <div class="section-head">
+    <div>
+      <span class="eyebrow">Latest activity</span>
+      <h2>Recent reports from your city</h2>
+      <p>Places residents have flagged, confirmed and asked the city to fix.</p>
+    </div>
+    <a routerLink="/issues" class="text-link">All reports <app-icon name="arrow-right" [size]="16" /></a>
+  </div>
+
+  @if (loading()) {
+    <div class="issue-grid">
+      @for (item of [1, 2, 3, 4, 5, 6]; track item) {
+        <div class="skeleton-card">
+          <div class="skeleton skeleton-media"></div>
+          <div class="skeleton-body">
+            <div class="skeleton skeleton-line short"></div>
+            <div class="skeleton skeleton-line"></div>
+            <div class="skeleton skeleton-line medium"></div>
+          </div>
+        </div>
+      }
+    </div>
+  } @else if (error()) {
+    <div class="empty-panel">
+      <app-icon name="alert-circle" [size]="32" />
+      <h3>The dashboard is taking a moment</h3>
+      <p>{{ error() }}</p>
+      <button type="button" class="btn btn-ghost" (click)="load()">
+        <app-icon name="refresh" [size]="16" /> Try again
+      </button>
+    </div>
+  } @else {
+    <div class="issue-grid">
+      @for (issue of summary()?.recentIssues ?? []; track issue.id) {
+        <app-issue-card [issue]="issue" />
+      }
+    </div>
+  }
+</section>
+
+<section class="section container">
+  <div class="section-head">
+    <div>
+      <span class="eyebrow">Browse the city</span>
+      <h2>What needs attention?</h2>
+      <p>Every report is routed to the department best placed to resolve it.</p>
+    </div>
+  </div>
+
+  <div class="category-grid">
+    @for (category of featuredCategories(); track category.id; let index = $index) {
+      <a
+        class="category-tile"
+        [routerLink]="['/issues']"
+        [queryParams]="{ categoryId: category.id }"
+        [style.--cat]="category.color"
+        [style.animation-delay]="index * 30 + 'ms'"
+      >
+        <span class="category-icon"><app-icon [name]="category.icon" [size]="23" /></span>
+        <span class="category-copy">
+          <strong>{{ category.name }}</strong>
+          <small>{{ category.count }} open in this category</small>
+        </span>
+        <app-icon name="chevron-right" [size]="17" class="category-arrow" />
+      </a>
+    }
+  </div>
+</section>
+
+<section class="section container how-section">
+  <div class="section-head centered">
+    <div>
+      <span class="eyebrow">How CivicPulse works</span>
+      <h2>From report to resolution, in the open.</h2>
+      <p>A simple loop that keeps residents, communities and city teams on the same page.</p>
+    </div>
+  </div>
+
+  <div class="steps">
+    <div class="step-card">
+      <span class="step-number">01</span>
+      <div class="step-icon"><app-icon name="camera" [size]="24" /></div>
+      <h3>Report it</h3>
+      <p>Drop a pin, add a photo and describe what needs fixing. Takes under two minutes.</p>
+    </div>
+    <div class="step-card">
+      <span class="step-number">02</span>
+      <div class="step-icon"><app-icon name="users" [size]="24" /></div>
+      <h3>Confirm it</h3>
+      <p>Neighbours confirm the issue is real and add context. Priority rises with the community.</p>
+    </div>
+    <div class="step-card">
+      <span class="step-number">03</span>
+      <div class="step-icon"><app-icon name="shield" [size]="24" /></div>
+      <h3>See it resolved</h3>
+      <p>Follow every status change and verify the fix before a case is closed.</p>
+    </div>
+  </div>
+</section>
+
+<section class="container">
+  <div class="cta-band">
+    <div class="cta-glow" aria-hidden="true"></div>
+    <div class="cta-copy">
+      <span class="eyebrow light">Your city, your voice</span>
+      <h2>Spotted something that needs fixing?</h2>
+      <p>Start a report and give your neighbourhood a clear, public way to get it resolved.</p>
+    </div>
+    <a routerLink="/report" class="btn btn-light btn-lg">
+      <app-icon name="plus" [size]="18" /> Report an issue
+    </a>
+  </div>
+  <p class="data-note">
+    <app-icon name="info" [size]="14" />
+    Demonstration environment with synthetic data. Service targets shown are CivicPulse demonstration
+    targets, not official municipal SLAs.
+  </p>
+</section>

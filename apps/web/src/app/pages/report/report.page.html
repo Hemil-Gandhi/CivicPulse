@@ -1,0 +1,462 @@
+<section class="report-hero">
+  <div class="container">
+    <div class="breadcrumb">
+      <a routerLink="/">Home</a>
+      <app-icon name="chevron-right" [size]="13" />
+      <span>Report an issue</span>
+    </div>
+    <div class="report-hero-row">
+      <div>
+        <span class="eyebrow">Raise it with the city</span>
+        <h1>Report something that needs fixing.</h1>
+        <p>
+          Add a photo, pin the location and tell us what you see. The report becomes public so
+          neighbours can confirm it and the right department can act.
+        </p>
+      </div>
+      <div class="report-hero-note">
+        <app-icon name="clock" [size]="18" />
+        <div>
+          <strong>About two minutes</strong>
+          <span>Saved as a public civic case</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="container report-layout">
+  <main class="report-main">
+    <ol class="stepper" aria-label="Report steps">
+      @for (item of steps; track item.number) {
+        <li
+          [class.active]="step() === item.number"
+          [class.done]="step() > item.number"
+          [class.reachable]="item.number < step()"
+        >
+          <button
+            type="button"
+            [disabled]="item.number >= step()"
+            (click)="goToStep(item.number)"
+          >
+            <span class="step-dot">
+              @if (step() > item.number) {
+                <app-icon name="check" [size]="12" />
+              } @else {
+                {{ item.number }}
+              }
+            </span>
+            <span>{{ item.label }}</span>
+          </button>
+        </li>
+      }
+    </ol>
+
+    @if (formError()) {
+      <div class="form-alert" role="alert">
+        <app-icon name="alert-circle" [size]="18" />
+        <span>{{ formError() }}</span>
+        <button type="button" aria-label="Dismiss" (click)="formError.set('')">
+          <app-icon name="close" [size]="14" />
+        </button>
+      </div>
+    }
+
+    @if (step() === 1) {
+      <section class="report-card">
+        <header class="card-head">
+          <span class="card-kicker">Step 1 of 3</span>
+          <h2>What needs fixing?</h2>
+          <p>Choose a category and describe the issue in your own words.</p>
+        </header>
+
+        <div class="field-group">
+          <span class="field-label">Category <em>required</em></span>
+          @if (categoriesLoading()) {
+            <div class="category-grid">
+              @for (item of [1, 2, 3, 4, 5, 6]; track item) {
+                <div class="category-skeleton skeleton"></div>
+              }
+            </div>
+          } @else {
+            <div class="category-grid">
+              @for (category of categories(); track category.id) {
+                <button
+                  type="button"
+                  class="category-choice"
+                  [class.selected]="categoryId() === category.id"
+                  [style.--cat]="category.color"
+                  (click)="chooseCategory(category.id)"
+                >
+                  <span class="category-choice-icon">
+                    <app-icon [name]="category.icon" [size]="21" />
+                  </span>
+                  <span class="category-choice-copy">
+                    <strong>{{ category.name }}</strong>
+                    @if (category.requiredMedia) {
+                      <small><app-icon name="camera" [size]="11" /> Photo required</small>
+                    } @else {
+                      <small>{{ category.description ?? 'Report an issue' }}</small>
+                    }
+                  </span>
+                  <span class="category-check">
+                    @if (categoryId() === category.id) {
+                      <app-icon name="check" [size]="13" />
+                    }
+                  </span>
+                </button>
+              }
+            </div>
+          }
+        </div>
+
+        <label class="field">
+          <span class="field-label">Headline <em>optional</em></span>
+          <input
+            type="text"
+            maxlength="160"
+            placeholder="e.g. Deep pothole beside Alkapuri circle"
+            [value]="title()"
+            (input)="title.set($any($event.target).value)"
+          />
+          <span class="field-hint">Leave it blank and CivicPulse will generate a headline for you.</span>
+        </label>
+
+        <label class="field">
+          <span class="field-label">Description <em>required</em></span>
+          <textarea
+            rows="6"
+            maxlength="5000"
+            placeholder="What is wrong? How long has it been there? Who is affected?"
+            [value]="description()"
+            (input)="description.set($any($event.target).value)"
+          ></textarea>
+          <span class="field-hint">
+            {{ description().length }}/5000 · Minimum 10 characters. Avoid names, phone numbers or
+            other personal information.
+          </span>
+        </label>
+
+        <div class="card-actions">
+          <span class="card-actions-note">Reports are public by default.</span>
+          <button type="button" class="btn btn-primary" [disabled]="!canContinue()" (click)="goToStep(2)">
+            Continue to location <app-icon name="arrow-right" [size]="16" />
+          </button>
+        </div>
+      </section>
+    }
+
+    @if (step() === 2) {
+      <section class="report-card">
+        <header class="card-head">
+          <span class="card-kicker">Step 2 of 3</span>
+          <h2>Where is it?</h2>
+          <p>Tap the map to drop a pin. The public view generalises the point to roughly 100 metres.</p>
+        </header>
+
+        <div class="location-actions">
+          <button type="button" class="btn btn-ghost" [disabled]="geolocating()" (click)="useMyLocation()">
+            <app-icon name="locate" [size]="16" />
+            {{ geolocating() ? 'Finding you…' : 'Use my location' }}
+          </button>
+          <div class="preset-row">
+            <span>Quick jump</span>
+            @for (preset of presets; track preset.label) {
+              <button type="button" class="preset-chip" (click)="setPreset(preset)">
+                {{ preset.label }}
+              </button>
+            }
+          </div>
+        </div>
+
+        <div class="picker-map">
+          <app-map
+            [issues]="[]"
+            [pickMode]="true"
+            [pickedLocation]="location()"
+            [zoom]="12.6"
+            (locationPicked)="setLocation($event)"
+          />
+        </div>
+
+        <div class="pin-status" [class.has-pin]="location()">
+          <span class="pin-status-icon"><app-icon name="pin" [size]="18" /></span>
+          <div>
+            <strong>{{ location() ? 'Pin placed' : 'No pin yet' }}</strong>
+            <span>{{ locationLabel() }}</span>
+          </div>
+          @if (location()) {
+            <span class="pin-status-tag">Inside Vadodara</span>
+          }
+        </div>
+
+        <div class="field-row">
+          <label class="field">
+            <span class="field-label">Landmark <em>helpful</em></span>
+            <input
+              type="text"
+              maxlength="200"
+              placeholder="e.g. Opposite Alkapuri bus depot"
+              [value]="landmark()"
+              (input)="landmark.set($any($event.target).value)"
+            />
+          </label>
+          <label class="field">
+            <span class="field-label">Cross street <em>optional</em></span>
+            <input
+              type="text"
+              maxlength="200"
+              placeholder="e.g. R.C. Dutt Road"
+              [value]="crossStreet()"
+              (input)="crossStreet.set($any($event.target).value)"
+            />
+          </label>
+        </div>
+
+        <div class="card-actions">
+          <button type="button" class="btn btn-ghost" (click)="back()">
+            <app-icon name="arrow-left" [size]="16" /> Back
+          </button>
+          <button type="button" class="btn btn-primary" [disabled]="!location()" (click)="goToStep(3)">
+            Continue <app-icon name="arrow-right" [size]="16" />
+          </button>
+        </div>
+      </section>
+    }
+
+    @if (step() === 3) {
+      <section class="report-card">
+        <header class="card-head">
+          <span class="card-kicker">Step 3 of 3</span>
+          <h2>Add evidence and submit.</h2>
+          <p>Photos help the city team assess the issue. You can submit without one unless the category requires it.</p>
+        </header>
+
+        <div class="field-group">
+          <span class="field-label">
+            Photos or video <em>{{ selectedCategory()?.requiredMedia ? 'required' : 'optional' }}</em>
+          </span>
+          <div class="upload-zone">
+            @if (attachments().length > 0) {
+              <div class="attachment-grid">
+                @for (attachment of attachments(); track attachment.file.name; let index = $index) {
+                  <div class="attachment">
+                    @if (attachment.kind === 'image' && attachment.url) {
+                      <img [src]="attachment.url" [alt]="attachment.file.name" />
+                    } @else {
+                      <div class="attachment-video"><app-icon name="camera" [size]="24" /> Video</div>
+                    }
+                    <button
+                      type="button"
+                      class="attachment-remove"
+                      [attr.aria-label]="'Remove ' + attachment.file.name"
+                      (click)="removeAttachment(index)"
+                    >
+                      <app-icon name="close" [size]="12" />
+                    </button>
+                    <span class="attachment-name">{{ attachment.file.name }}</span>
+                  </div>
+                }
+              </div>
+            }
+            @if (attachments().length < maxAttachments) {
+              <label class="upload-button">
+                <app-icon name="camera" [size]="23" />
+                <span>
+                  <strong>Add photos</strong>
+                  <small>JPEG, PNG, WebP or MP4 · up to 20 MB</small>
+                </span>
+                <span class="upload-count">{{ attachmentCountLabel() }}</span>
+                <input
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp,video/mp4,video/webm"
+                  multiple
+                  (change)="onFilesSelected($event)"
+                />
+              </label>
+            }
+          </div>
+        </div>
+
+        @if (checkingDuplicates()) {
+          <div class="duplicate-checking">
+            <span class="spinner"></span> Checking for similar reports nearby…
+          </div>
+        } @else if (linkedIssue(); as linked) {
+          <div class="linked-banner">
+            <div>
+              <span class="eyebrow">Linked to an existing report</span>
+              <strong>{{ linked.referenceCode }} · {{ linked.title }}</strong>
+              <p>Your description and photos will be added as new evidence to this open case.</p>
+            </div>
+            <button type="button" class="btn btn-ghost" (click)="unlink()">Submit a separate report</button>
+          </div>
+        } @else if (duplicates().length > 0) {
+          <div class="duplicate-panel">
+            <div class="duplicate-head">
+              <div>
+                <span class="eyebrow">Possible duplicates</span>
+                <h3>Someone may have already reported this.</h3>
+              </div>
+              <span>{{ duplicates().length }} nearby</span>
+            </div>
+            <p>If one of these is the same issue, add your evidence there instead of creating another case.</p>
+            <div class="duplicate-list">
+              @for (candidate of duplicates(); track candidate.id) {
+                <article class="duplicate-item">
+                  <div class="duplicate-main">
+                    <div class="duplicate-meta">
+                      <span class="mono">{{ candidate.referenceCode }}</span>
+                      <app-status [status]="candidate.status" />
+                      <span>{{ candidate.distanceMeters ? (candidate.distanceMeters | number: '1.0-0') + ' m away' : 'Nearby' }}</span>
+                    </div>
+                    <strong>{{ candidate.title }}</strong>
+                    <small>{{ age(candidate.submittedAt) }} · {{ candidate.confirmationCount }} confirmations</small>
+                  </div>
+                  <div class="duplicate-actions">
+                    <a class="text-link" [routerLink]="['/issues', candidate.id]" target="_blank">
+                      View <app-icon name="external" [size]="13" />
+                    </a>
+                    <button type="button" class="btn btn-ghost" (click)="linkTo(candidate)">Link to this</button>
+                  </div>
+                </article>
+              }
+            </div>
+          </div>
+        }
+
+        <div class="options-list">
+          <label class="option-row">
+            <input
+              type="checkbox"
+              [checked]="accessibilityImpact()"
+              (change)="accessibilityImpact.set($any($event.target).checked)"
+            />
+            <span class="option-copy">
+              <strong>This affects accessibility</strong>
+              <small>For example, a blocked footpath or a missing ramp.</small>
+            </span>
+          </label>
+          <label class="option-row">
+            <input
+              type="checkbox"
+              [checked]="isRecurring()"
+              (change)="isRecurring.set($any($event.target).checked)"
+            />
+            <span class="option-copy">
+              <strong>This keeps happening</strong>
+              <small>Mark it if the same problem has returned before.</small>
+            </span>
+          </label>
+          <label class="option-row">
+            <input
+              type="checkbox"
+              [checked]="anonymousDisplay()"
+              (change)="anonymousDisplay.set($any($event.target).checked)"
+            />
+            <span class="option-copy">
+              <strong>Hide my name from the public report</strong>
+              <small>City staff can still see who submitted it.</small>
+            </span>
+          </label>
+        </div>
+
+        <label class="consent-row">
+          <input type="checkbox" [checked]="consent()" (change)="consent.set($any($event.target).checked)" />
+          <span>
+            I understand this report and its media will be public, may be shared with the responsible
+            city department, and must not contain personal information about other people. I accept
+            the <a routerLink="/">privacy notice</a> (demo version 2026-01).
+          </span>
+        </label>
+
+        <div class="card-actions">
+          <button type="button" class="btn btn-ghost" (click)="back()">
+            <app-icon name="arrow-left" [size]="16" /> Back
+          </button>
+          <button type="button" class="btn btn-primary btn-lg" [disabled]="!canSubmit()" (click)="submit()">
+            <app-icon name="send" [size]="17" />
+            {{ submitting() ? 'Submitting…' : linkedIssue() ? 'Add evidence to existing report' : 'Submit report' }}
+          </button>
+        </div>
+      </section>
+    }
+  </main>
+
+  <aside class="report-aside">
+    <section class="aside-card summary-card">
+      <span class="eyebrow">Draft summary</span>
+      <div class="summary-category">
+        @if (selectedCategory(); as category) {
+          <span class="summary-icon" [style.--cat]="category.color">
+            <app-icon [name]="category.icon" [size]="19" />
+          </span>
+          <div>
+            <strong>{{ category.name }}</strong>
+            <span>{{ category.requiredMedia ? 'Photo required' : 'Photo optional' }}</span>
+          </div>
+        } @else {
+          <span class="summary-icon empty"><app-icon name="issues" [size]="19" /></span>
+          <div>
+            <strong>No category yet</strong>
+            <span>Pick one in step 1</span>
+          </div>
+        }
+      </div>
+
+      <dl class="summary-facts">
+        <div>
+          <dt>Location</dt>
+          <dd>{{ location() ? locationLabel() : 'Not pinned' }}</dd>
+        </div>
+        <div>
+          <dt>Landmark</dt>
+          <dd>{{ landmark().trim() || '—' }}</dd>
+        </div>
+        <div>
+          <dt>Evidence</dt>
+          <dd>{{ attachments().length }} attachment{{ attachments().length === 1 ? '' : 's' }}</dd>
+        </div>
+        <div>
+          <dt>Visibility</dt>
+          <dd>Public report</dd>
+        </div>
+      </dl>
+
+      <div class="summary-progress">
+        <span [style.width.%]="progress()"></span>
+      </div>
+      <small class="summary-step">Step {{ step() }} of 3</small>
+    </section>
+
+    <section class="aside-card">
+      <span class="eyebrow">What happens next</span>
+      <ol class="next-steps">
+        <li>
+          <span>1</span>
+          <p><strong>Published publicly.</strong> Neighbours can confirm and follow it.</p>
+        </li>
+        <li>
+          <span>2</span>
+          <p><strong>Routed to a department.</strong> The city team reviews and acknowledges it.</p>
+        </li>
+        <li>
+          <span>3</span>
+          <p><strong>You verify the fix.</strong> A resolution is only marked verified after evidence and community confirmation.</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="aside-card safety-card">
+      <app-icon name="shield" [size]="20" />
+      <div>
+        <strong>Keep everyone safe</strong>
+        <p>Do not include faces, vehicle numbers, phone numbers or other personal details. For emergencies, call the municipal helpline instead.</p>
+      </div>
+    </section>
+
+    <p class="demo-note">
+      <app-icon name="info" [size]="14" /> Demonstration environment with synthetic data and demo service targets.
+    </p>
+  </aside>
+</div>
